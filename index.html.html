@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Research Workflow Studio — Pro Researcher Edition</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Outfit (EN), IBM Plex Sans Thai (TH UI & Minimal A4), Sarabun (TH Academic A4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Outfit"', '"IBM Plex Sans Thai"', 'sans-serif'],
+            display: ['"Outfit"', '"IBM Plex Sans Thai"', 'sans-serif'],
+            minimal: ['"Outfit"', '"IBM Plex Sans Thai"', 'sans-serif'],
+            sarabun: ['"Sarabun"', '"TH Sarabun New"', 'sans-serif'],
+          },
+          colors: {
+            botanical: {
+              bg1: '#06140e',
+              bg2: '#0c2318',
+              card: '#0f241a',
+              card2: '#142e21',
+              moss: '#345436',
+              mossHover: '#416944',
+              leaf: '#a9c496',
+              leafLight: '#c2dbaf',
+              border: 'rgba(169, 196, 150, 0.18)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Dark Botanical Forest-Green Background */
+    body {
+      background: linear-gradient(145deg, #06140e 0%, #091c13 50%, #0c2318 100%);
+      color: #e6efe2;
+      font-family: 'Outfit', 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    /* Subtle Botanical Card Styling */
+    .botanical-card {
+      background: rgba(15, 36, 26, 0.88);
+      border: 1px solid rgba(169, 196, 150, 0.18);
+      backdrop-filter: blur(10px);
+    }
+    .botanical-card-alt {
+      background: rgba(20, 46, 33, 0.78);
+      border: 1px solid rgba(169, 196, 150, 0.22);
+    }
+    .botanical-input {
+      background: rgba(6, 20, 14, 0.65);
+      border: 1px solid rgba(169, 196, 150, 0.22);
+      color: #eef5eb;
+      transition: all 0.2s ease;
+    }
+    .botanical-input:focus {
+      outline: none;
+      border-color: #a9c496;
+      box-shadow: 0 0 0 2px rgba(169, 196, 150, 0.2);
+      background: rgba(6, 20, 14, 0.85);
+    }
+    .botanical-input::placeholder {
+      color: rgba(169, 196, 150, 0.42);
+    }
+
+    /* Custom Dark Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06140e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #234231;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #345436;
+    }
+
+    /* Academic A4 Paper Styling for Screen Preview */
+    .a4-wrapper {
+      background: #081811;
+    }
+    .a4-container {
+      color: #111827;
+      line-height: 1.7;
+    }
+    .a4-container.font-mode-minimal {
+      font-family: 'Outfit', 'IBM Plex Sans Thai', sans-serif;
+      font-size: 10.5pt;
+    }
+    .a4-container.font-mode-sarabun {
+      font-family: 'TH Sarabun New', 'Sarabun', sans-serif;
+      font-size: 15pt;
+      line-height: 1.55;
+    }
+    .a4-page {
+      background: #ffffff;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 1.5rem auto;
+      padding: 22mm 22mm 22mm 28mm; /* Academic Margins */
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+      border-radius: 6px;
+      position: relative;
+      box-sizing: border-box;
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 768px) {
+      .a4-page {
+        padding: 1.5rem 1.25rem;
+        min-height: auto;
+      }
+    }
+
+    .academic-indent {
+      text-indent: 2.2rem;
+      text-align: justify;
+      margin-bottom: 0.65rem;
+      white-space: pre-line;
+    }
+    .hanging-indent {
+      padding-left: 2.2rem;
+      text-indent: -2.2rem;
+      margin-bottom: 0.5rem;
+      text-align: left;
+    }
+
+    /* Academic Table in A4 */
+    .academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.25rem 0;
+      font-size: 0.9em;
+    }
+    .academic-table th,
+    .academic-table td {
+      border: 1px solid #374151;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .academic-table th {
+      background-color: #f3f4f6;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Print / Save as PDF Styles */
+    @media print {
+      @page {
+        size: A4;
+        margin: 25.4mm 25.4mm 25.4mm 31.75mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #split-layout, #preview-pane {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .a4-page {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="no-print sticky top-0 z-40 bg-[#06140e]/95 backdrop-blur-md border-b border-botanical-border">
+    <div class="max-w-[1800px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-botanical-moss border border-botanical-leaf/30 text-botanical-leafLight flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-seedling text-base"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-botanical-leafLight tracking-tight truncate">AI Research Workflow Studio</h1>
+            <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-botanical-moss/70 text-botanical-leafLight border border-botanical-leaf/25">Pro Researcher</span>
+          </div>
+          <!-- Auto-save & Privacy Badge -->
+          <div id="autosave-badge" class="flex items-center gap-1.5 text-[11px] text-[#a9c496] truncate">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span>บันทึกอัตโนมัติ • ข้อมูลเก็บในเครื่อง 100% ไม่ส่งขึ้นเซิร์ฟเวอร์</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openConfirmModal('demo')" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/25 transition shadow-sm" title="โหลดงานวิจัยตัวอย่างครบทุกบท">
+          <i class="fa-solid fa-wand-magic-sparkles text-botanical-leafLight"></i>
+          <span class="hidden md:inline">โหลดตัวอย่าง</span>
+        </button>
+
+        <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-botanical-card2 hover:bg-botanical-moss/60 text-botanical-leafLight border border-botanical-border transition" title="สำรองข้อมูลโปรเจกต์ (.json)">
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden xl:inline">สำรอง (.json)</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-botanical-card2 hover:bg-botanical-moss/60 text-botanical-leafLight border border-botanical-border transition cursor-pointer" title="นำเข้าข้อมูลโปรเจกต์ (.json)">
+          <i class="fa-solid fa-upload"></i>
+          <span class="hidden xl:inline">นำเข้า</span>
+          <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+
+        <button onclick="openConfirmModal('clear')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/25 transition" title="ล้างข้อมูลทั้งหมด">
+          <i class="fa-solid fa-trash-can"></i>
+          <span class="hidden lg:inline">ล้างข้อมูล</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile View Switcher (Workspace vs A4 Preview) -->
+    <div class="lg:hidden border-t border-botanical-border px-3 py-2 flex gap-2 bg-[#081a12]">
+      <button id="mobile-tab-workspace" onclick="setMobileTab('workspace')" class="flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-moss text-white border border-botanical-leaf/30">
+        <i class="fa-solid fa-pen-to-square mr-1.5"></i>พื้นที่ทำงาน (5 ขั้นตอน)
+      </button>
+      <button id="mobile-tab-preview" onclick="setMobileTab('preview')" class="flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-card text-botanical-leaf border border-botanical-border">
+        <i class="fa-solid fa-file-lines mr-1.5"></i>พรีวิว A4 &amp; ส่งออก
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT-SCREEN LAYOUT -->
+  <div id="split-layout" class="flex-1 flex flex-col lg:flex-row max-w-[1800px] w-full mx-auto lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+
+    <!-- LEFT PANE: 5-STEP RESEARCH WORKSPACE -->
+    <section id="workspace-pane" class="no-print w-full lg:w-[54%] xl:w-[52%] flex flex-col lg:h-full border-r border-botanical-border">
+      <!-- Top Progress & 5-Step Bar -->
+      <div class="p-3 sm:p-4 bg-[#081a12]/90 border-b border-botanical-border space-y-3 shrink-0">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-botanical-leaf font-medium">ความคืบหน้างานวิจัยโดยรวม</span>
+          <div class="flex items-center gap-3">
+            <span id="ethics-mini-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300 border border-amber-500/30">จริยธรรม 0/4</span>
+            <span id="progress-percent" class="font-bold text-botanical-leafLight">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-[#06140e] rounded-full overflow-hidden border border-botanical-border">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-[#345436] to-[#a9c496] transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 5 Stepper Pills -->
+        <nav id="stepper-nav" class="grid grid-cols-5 gap-1.5">
+          <!-- Rendered by JS -->
+        </nav>
+      </div>
+
+      <!-- Scrollable Workspace Content -->
+      <div id="workspace-scroll" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Basic Project Info Collapsible Card -->
+        <div class="botanical-card rounded-2xl p-4">
+          <button onclick="toggleBasicInfo()" class="w-full flex items-center justify-between text-left">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-address-card text-botanical-leaf"></i>
+              <span class="text-sm font-semibold text-botanical-leafLight">ข้อมูลเบื้องต้นของงานวิจัย (ใช้แทนที่ใน Prompt &amp; หน้าปกอัตโนมัติ)</span>
+            </div>
+            <i id="basic-info-chevron" class="fa-solid fa-chevron-down text-xs text-botanical-leaf transition-transform"></i>
+          </button>
+          <div id="basic-info-body" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-botanical-leaf mb-1">ชื่อเรื่องวิจัย (ภาษาไทย) <span class="text-rose-400">*</span></label>
+              <input type="text" id="inp-titleTh" oninput="updateField('titleTh', this.value)" placeholder="เช่น ผลการใช้กระบวนการทำงานร่วมกับ AI ต่อประสิทธิภาพการทบทวนวรรณกรรม..." class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-botanical-leaf mb-1">ชื่อเรื่องวิจัย (English)</label>
+              <input type="text" id="inp-titleEn" oninput="updateField('titleEn', this.value)" placeholder="e.g., Effects of Generative AI Workflow on Literature Review Efficiency..." class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-botanical-leaf mb-1">ชื่อผู้วิจัย</label>
+              <input type="text" id="inp-author" oninput="updateField('author', this.value)" placeholder="ชื่อ-นามสกุล ผู้วิจัย" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-medium text-botanical-leaf mb-1">หน่วยงาน / คณะ</label>
+                <input type="text" id="inp-affiliation" oninput="updateField('affiliation', this.value)" placeholder="คณะ / มหาวิทยาลัย" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-botanical-leaf mb-1">ปี พ.ศ.</label>
+                <input type="text" id="inp-year" oninput="updateField('year', this.value)" placeholder="2569" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-botanical-leaf mb-1">วัตถุประสงค์หลัก (ใช้เติมใน Prompt อัตโนมัติ)</label>
+              <input type="text" id="inp-mainObjective" oninput="updateField('mainObjective', this.value)" placeholder="เช่น ศึกษาผลสัมฤทธิ์ ประสิทธิภาพด้านเวลา และความตระหนักรู้ทางจริยธรรมในการใช้ AI" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Step Content -->
+        <div id="step-content-area" class="space-y-5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: LIVE A4 PREVIEW & EXPORT -->
+    <section id="preview-pane" class="hidden lg:flex w-full lg:w-[46%] xl:w-[48%] flex-col lg:h-full a4-wrapper">
+      <!-- Preview Toolbar -->
+      <div class="no-print p-3 sm:p-4 bg-[#081a12]/95 border-b border-botanical-border flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Font Switcher for A4 -->
+          <div class="inline-flex items-center bg-[#06140e] p-1 rounded-xl border border-botanical-border">
+            <button id="font-minimal-btn" onclick="setDocFont('minimal')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition">IBM Plex (มินิมอล)</button>
+            <button id="font-sarabun-btn" onclick="setDocFont('sarabun')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition">TH Sarabun (วิชาการ)</button>
+          </div>
+
+          <!-- Total Word Count -->
+          <span id="total-word-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-botanical-card2 text-botanical-leafLight border border-botanical-border">
+            <i class="fa-solid fa-align-left mr-1 text-botanical-leaf"></i>0 คำ
+          </span>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex items-center gap-2">
+          <button onclick="exportWord()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-file-word text-botanical-leafLight"></i> ส่งออก Word (.doc)
+          </button>
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-botanical-card2 hover:bg-botanical-moss text-botanical-leafLight border border-botanical-border transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i> พิมพ์ / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable A4 Document Preview -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div id="print-area" class="a4-container font-mode-minimal">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#0f241a] text-botanical-leafLight border border-botanical-leaf/35 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-message">ดำเนินการสำเร็จ</span>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (No native alert/confirm) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="botanical-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-botanical-moss/60 text-botanical-leafLight border border-botanical-leaf/30">
+          <i class="fa-solid fa-circle-question text-lg"></i>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-base font-bold text-botanical-leafLight">ยืนยันการดำเนินการ</h3>
+          <p id="modal-desc" class="text-xs sm:text-sm text-[#c7d6c1] mt-1 leading-relaxed">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-botanical-leaf bg-botanical-card2 hover:bg-botanical-moss/40 border border-botanical-border transition">ยกเลิก</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-botanical-moss hover:bg-botanical-mossHover transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEY = 'ai_research_workflow_pro_v2';
+
+    const AI_TOOLS_LIST = [
+      'ChatGPT',
+      'Consensus',
+      'Clarivate (Web of Science)',
+      'Dimension Research GPT',
+      'SciSpace',
+      'QuillBot',
+      'Grammarly',
+      'Napkin AI'
+    ];
+
+    const DISCLOSURE_PURPOSES = [
+      { id: 'ideation', th: 'สำรวจแนวคิดและวางโครงร่างงานวิจัย', en: 'brainstorming and outlining the research structure' },
+      { id: 'literature', th: 'สืบค้นและช่วยสรุปทบทวนวรรณกรรม', en: 'searching and summarizing academic literature' },
+      { id: 'language', th: 'ตรวจไวยากรณ์และปรับปรุงสำนวนภาษาวิชาการ', en: 'grammar checking and academic language polishing' },
+      { id: 'visual', th: 'สร้างภาพประกอบและแผนผัง Infographic', en: 'generating visual diagrams and infographics' }
+    ];
+
+    const DEFAULT_STATE = {
+      currentStep: 1,
+      mobileTab: 'workspace',
+      promptLang: 'th',
+      docFont: 'minimal', // 'minimal' (IBM Plex Sans Thai) | 'sarabun' (TH Sarabun New)
+      basicInfoOpen: true,
+      citationFormat: 'apa', // 'apa' | 'vancouver'
+      data: {
+        titleTh: '',
+        titleEn: '',
+        author: '',
+        affiliation: '',
+        year: String(new Date().getFullYear() + 543),
+        mainObjective: '',
+        // Step 1
+        abstractTh: '',
+        abstractEn: '',
+        keywords: '',
+        ch1Background: '',
+        ch1Objectives: '',
+        ch1Scope: '',
+        // Step 2
+        ch2Theory: '',
+        ch2Related: '',
+        ch2Gap: '',
+        // Step 3
+        ch3Sample: '',
+        ch3Instrument: '',
+        ch3DataCollection: '',
+        ch3Statistics: '',
+        // Step 4
+        ch4Results: '',
+        // Step 5
+        ch5Summary: '',
+        ch5Discussion: '',
+        ch5Recommendations: ''
+      },
+      literatureMatrix: [], // [{ id, authorYear, methodology, findings, gap }]
+      figures: [],          // [{ id, dataUrl, caption }]
+      referencesList: [],   // [{ id, author, year, title, source, details, format }]
+      disclosure: {
+        enabled: true,
+        tools: ['ChatGPT', 'SciSpace', 'QuillBot'],
+        purposes: ['literature', 'language']
+      },
+      ethics: {
+        hallucination: false,
+        bias: false,
+        plagiarism: false,
+        citation: false
+      }
+    };
+
+    const STEPS_CONFIG = [
+      {
+        id: 1,
+        short: '1. ไอเดีย & บทที่ 1',
+        title: 'ขั้นตอนที่ 1: สำรวจไอเดีย กำหนดหัวข้อ บทคัดย่อ และบทนำ',
+        subtitle: 'ใช้ AI ปูพื้นฐานความเข้าใจ เช็กหลักฐานวิจัยเบื้องต้น และร่างบทคัดย่อกับบทที่ 1',
+        tools: [
+          { name: 'ChatGPT', url: 'https://chatgpt.com/', badge: 'AI #1', desc: 'สำรวจไอเดีย อธิบายหัวข้อที่สนใจ และช่วยร่างโครงสร้างบทนำ/วัตถุประสงค์' },
+          { name: 'Consensus', url: 'https://consensus.app/', badge: 'AI #2', desc: 'พิมพ์คำถามภาษาธรรมดาเพื่อดูคำตอบที่มีหลักฐานวิจัยรองรับเบื้องต้น' }
+        ],
+        prompts: [
+          {
+            tool: 'ChatGPT',
+            title: 'ช่วยร่างความเป็นมาของปัญหา วัตถุประสงค์ และขอบเขต (บทที่ 1)',
+            th: 'ฉันกำลังทำวิจัยเรื่อง "[TOPIC]" โดยมีวัตถุประสงค์หลักเพื่อ "[OBJECTIVE]" ช่วยร่างโครงสร้างบทที่ 1 ได้แก่ ความเป็นมาและความสำคัญของปัญหา (2 ย่อหน้า), วัตถุประสงค์การวิจัย 2-3 ข้อ และขอบเขตการวิจัย โดยใช้ภาษาวิชาการที่กระชับ',
+            en: 'I am conducting research on "[TOPIC]" aiming to "[OBJECTIVE]". Please draft Chapter 1 including Background of the Problem (2 paragraphs), 2-3 Research Objectives, and Scope of the study in a concise academic tone.'
+          },
+          {
+            tool: 'Consensus',
+            title: 'ตรวจสอบฉันทามติงานวิจัยเบื้องต้น (พิมพ์ในช่องค้นหา)',
+            th: 'ผลกระทบหรือประสิทธิผลของ [TOPIC] ต่อ [OBJECTIVE] มีหลักฐานงานวิจัยรองรับอย่างไร?',
+            en: 'What is the scientific consensus on the effectiveness of [TOPIC] for [OBJECTIVE]?'
+          }
+        ]
+      },
+      {
+        id: 2,
+        short: '2. วรรณกรรม & ตาราง',
+        title: 'ขั้นตอนที่ 2: สืบค้น ทบทวนวรรณกรรม และตารางสังเคราะห์ (บทที่ 2)',
+        subtitle: 'สืบค้นเปเปอร์คุณภาพสูง แกะเนื้อหา PDF และสร้างตาราง Literature Review Matrix',
+        tools: [
+          { name: 'Clarivate (Web of Science)', url: 'https://www.webofscience.com/', badge: 'AI #3', desc: 'สืบค้นบทความวิชาการคุณภาพสูงจากฐานข้อมูลระดับโลกและวิเคราะห์แนวโน้ม' },
+          { name: 'Consensus', url: 'https://consensus.app/', badge: 'AI #2', desc: 'ค้นหางานวิจัยและสรุปคำตอบจากบทความวิชาการที่เชื่อถือได้อย่างรวดเร็ว' },
+          { name: 'Dimension Research GPT', url: 'https://www.dimensions.ai/', badge: 'AI #4', desc: 'ค้นหา วิเคราะห์ และสรุปเอกสารวิชาการจากฐานข้อมูล Dimensions' },
+          { name: 'SciSpace', url: 'https://scispace.com/', badge: 'AI #5', desc: 'ใช้ Chat with PDF และ Copilot สรุปเปเปอร์ อธิบายตาราง/กราฟ และหา Research Gap' }
+        ],
+        prompts: [
+          {
+            tool: 'SciSpace (Chat with PDF)',
+            title: 'สรุปเปเปอร์เพื่อหยอดลงตาราง Literature Matrix',
+            th: 'สรุปเปเปอร์ฉบับนี้เป็น 4 ประเด็นสั้นๆ สำหรับใส่ตาราง Literature Matrix: 1) ผู้แต่งและปี 2) วิธีวิจัยและกลุ่มตัวอย่าง 3) ผลลัพธ์หลักพร้อมสถิติ 4) ข้อจำกัดหรือช่องว่างการวิจัย (อ้างอิงเฉพาะข้อมูลในไฟล์นี้เท่านั้น)',
+            en: 'Summarize this paper into 4 concise points for a Literature Matrix: 1) Author & Year, 2) Methodology & Sample, 3) Key Findings with stats, 4) Limitations/Research Gap. Rely strictly on the text.'
+          },
+          {
+            tool: 'ChatGPT',
+            title: 'สังเคราะห์ช่องว่างการวิจัย (Research Gap)',
+            th: 'จากสรุปงานวิจัยที่เกี่ยวข้องในหัวข้อ "[TOPIC]" ช่วยสังเคราะห์ข้อค้นพบที่สอดคล้องกัน ข้อขัดแย้ง และระบุช่องว่างการวิจัย (Research Gap) ที่งานวิจัยของฉันซึ่งมีเป้าหมาย "[OBJECTIVE]" จะเข้าไปเติมเต็ม',
+            en: 'Based on the related studies on "[TOPIC]", synthesize common themes, conflicting results, and articulate the Research Gap that my study aiming to "[OBJECTIVE]" will address.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        short: '3. วิธีวิจัย & ภาษา',
+        title: 'ขั้นตอนที่ 3: วิธีดำเนินการวิจัยและเรียบเรียงภาษา (บทที่ 3)',
+        subtitle: 'ออกแบบระเบียบวิธีวิจัย ปรับสำนวนภาษาวิชาการ และตรวจไวยากรณ์อย่างละเอียด',
+        tools: [
+          { name: 'QuillBot', url: 'https://quillbot.com/', badge: 'AI #6', desc: 'Paraphrase ประโยคภาษาอังกฤษให้สละสลวย ตรวจไวยากรณ์ และสร้าง Citation' },
+          { name: 'Grammarly', url: 'https://www.grammarly.com/', badge: 'AI #7', desc: 'ตรวจคำผิด การใช้คำ โทนภาษา และไวยากรณ์ภาษาอังกฤษระดับวิชาการ' },
+          { name: 'ChatGPT', url: 'https://chatgpt.com/', badge: 'AI #1', desc: 'ช่วยออกแบบระเบียบวิธีวิจัย แนะนำสถิติที่เหมาะสม และเกลาสำนวนภาษาไทย' }
+        ],
+        prompts: [
+          {
+            tool: 'ChatGPT',
+            title: 'ออกแบบระเบียบวิธีวิจัยและสถิติ (บทที่ 3)',
+            th: 'ฉันทำวิจัยเรื่อง "[TOPIC]" เพื่อ "[OBJECTIVE]" ช่วยแนะนำโครงสร้างบทที่ 3 ได้แก่ ประชากรและกลุ่มตัวอย่าง เครื่องมือวิจัยและการตรวจสอบคุณภาพ (IOC/Reliability) ขั้นตอนการเก็บข้อมูล และสถิติที่เหมาะสม',
+            en: 'For my research on "[TOPIC]" aiming to "[OBJECTIVE]", suggest a rigorous Chapter 3 Methodology covering population & sampling, instruments & validity/reliability, data collection procedures, and statistical analysis.'
+          },
+          {
+            tool: 'ChatGPT / QuillBot',
+            title: 'เกลาสำนวนให้เป็นภาษาวิชาการ (Academic Paraphrasing)',
+            th: 'ปรับปรุงข้อความด้านล่างให้เป็นภาษาวิชาการที่กระชับ เป็นกลาง และสละสลวย โดยคงความหมายเดิมและตัวเลขทั้งหมด ห้ามแต่งข้อมูลเพิ่ม: [วางข้อความที่นี่]',
+            en: 'Rewrite the following text in a formal, concise, and objective academic tone suitable for a peer-reviewed journal without changing facts or numbers: [Paste text]'
+          }
+        ]
+      },
+      {
+        id: 4,
+        short: '4. ผลวิจัย & ภาพประกอบ',
+        title: 'ขั้นตอนที่ 4: ผลการวิจัย สื่อสาร และแนบภาพประกอบ (บทที่ 4)',
+        subtitle: 'รายงานผลการศึกษา และแนบภาพ Infographic จาก Napkin AI หรือกราฟผลวิจัยพร้อมคำอธิบายภาพ',
+        tools: [
+          { name: 'Napkin AI', url: 'https://www.napkin.ai/', badge: 'AI #8', desc: 'แปลงข้อมูล แนวคิด กระบวนการ และผลวิจัยให้เป็นภาพ Infographic ที่เข้าใจง่าย' },
+          { name: 'ChatGPT', url: 'https://chatgpt.com/', badge: 'AI #1', desc: 'ช่วยเรียบเรียงการแปลผลตารางสถิติและสรุปประเด็นสำคัญสำหรับนำไปสร้างภาพ' }
+        ],
+        prompts: [
+          {
+            tool: 'ChatGPT -> Napkin AI',
+            title: 'ย่อผลวิจัยเป็น Bullet Points สำหรับสร้าง Infographic ใน Napkin AI',
+            th: 'สรุปผลการวิจัยหลักของเรื่อง "[TOPIC]" ออกเป็น 4–5 ประเด็นสั้นๆ (ไม่เกิน 15 คำต่อข้อ) เพื่อนำไปวางใน Napkin AI สำหรับสร้างภาพ Infographic ประกอบบทที่ 4',
+            en: 'Distill the main research findings of "[TOPIC]" into 4-5 concise bullet points (max 15 words each) ready to paste into Napkin AI to generate a clean visual diagram.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        short: '5. อภิปราย & อ้างอิง',
+        title: 'ขั้นตอนที่ 5: สรุป อภิปรายผล บรรณานุกรม และจริยธรรม (บทที่ 5)',
+        subtitle: 'สรุปและอภิปรายผล สร้างบรรณานุกรม APA/Vancouver อัตโนมัติ พร้อมเปิดเผยการใช้ AI และตรวจจริยธรรม',
+        tools: [
+          { name: 'ChatGPT', url: 'https://chatgpt.com/', badge: 'AI #1', desc: 'ช่วยเชื่อมโยงผลการวิจัยกับทฤษฎีเพื่อเขียนอภิปรายผลและข้อเสนอแนะ' },
+          { name: 'QuillBot', url: 'https://quillbot.com/', badge: 'AI #6', desc: 'ตรวจสอบรายการอ้างอิงและช่วยตรวจจับความซ้ำซ้อนเบื้องต้น' }
+        ],
+        prompts: [
+          {
+            tool: 'ChatGPT',
+            title: 'ช่วยร่างการอภิปรายผลและข้อเสนอแนะ (บทที่ 5)',
+            th: 'จากผลวิจัยเรื่อง "[TOPIC]" ที่บรรลุวัตถุประสงค์ "[OBJECTIVE]" ช่วยร่างแนวทางการอภิปรายผล (Discussion) ที่เชื่อมโยงกับทฤษฎี พร้อมข้อเสนอแนะเชิงนโยบายและข้อเสนอแนะสำหรับการวิจัยครั้งต่อไป',
+            en: 'Based on the findings of "[TOPIC]" achieving "[OBJECTIVE]", help draft a Discussion section linked to theoretical frameworks, plus practical implications and future research recommendations.'
+          }
+        ]
+      }
+    ];
+
+    // Sample SVG Infographic Data URL for Demo (No external URL required)
+    const DEMO_SVG_INFOGRAPHIC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+        <rect width="760" height="300" rx="14" fill="#f4f8f3" stroke="#345436" stroke-width="2"/>
+        <text x="380" y="38" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f241a">AI Research Workflow: ประสิทธิภาพการทบทวนวรรณกรรม (N = 60)</text>
+        <!-- Box 1 -->
+        <rect x="35" y="68" width="210" height="175" rx="12" fill="#ffffff" stroke="#a9c496" stroke-width="2"/>
+        <text x="140" y="102" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#345436">ระยะเวลาทบทวนวรรณกรรม</text>
+        <text x="140" y="152" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="bold" fill="#1b4332">-42.5%</text>
+        <text x="140" y="185" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">ลดลงจาก 14.2 ชม.</text>
+        <text x="140" y="205" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">เหลือ 8.16 ชม. (p &lt; .05)</text>
+        <!-- Box 2 -->
+        <rect x="275" y="68" width="210" height="175" rx="12" fill="#ffffff" stroke="#a9c496" stroke-width="2"/>
+        <text x="380" y="102" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#345436">คุณภาพการสังเคราะห์</text>
+        <text x="380" y="152" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="bold" fill="#1b4332">4.45 / 5</text>
+        <text x="380" y="185" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">เพิ่มขึ้นจากค่าเฉลี่ย 3.62</text>
+        <text x="380" y="205" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">S.D. = 0.48</text>
+        <!-- Box 3 -->
+        <rect x="515" y="68" width="210" height="175" rx="12" fill="#ffffff" stroke="#a9c496" stroke-width="2"/>
+        <text x="620" y="102" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#345436">ความตระหนักรู้จริยธรรม</text>
+        <text x="620" y="152" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="bold" fill="#1b4332">4.62 / 5</text>
+        <text x="620" y="185" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">ระดับมากที่สุด (S.D. = 0.41)</text>
+        <text x="620" y="205" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">ตรวจ Citation &amp; Hallucination</text>
+        <text x="380" y="276" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6b7280">สร้างภาพประกอบตัวอย่างด้วยแนวคิด Napkin AI Visual Summary</text>
+      </svg>
+    `);
+
+    const DEMO_STATE_DATA = {
+      data: {
+        titleTh: 'ผลการใช้กระบวนการทำงานร่วมกับปัญญาประดิษฐ์เชิงสร้างสรรค์ต่อประสิทธิภาพการทบทวนวรรณกรรมและความตระหนักรู้ทางจริยธรรมของนักศึกษาระดับบัณฑิตศึกษา',
+        titleEn: 'Effects of Generative AI Workflow Integration on Literature Review Efficiency and Academic Integrity Awareness among Graduate Students',
+        author: 'ดร. สมชาย วิทยาการ',
+        affiliation: 'คณะครุศาสตร์และเทคโนโลยีการศึกษา มหาวิทยาลัยตัวอย่างแห่งประเทศไทย',
+        year: '2569',
+        mainObjective: 'เปรียบเทียบประสิทธิภาพด้านเวลา คุณภาพการทบทวนวรรณกรรม และความตระหนักรู้ทางจริยธรรมในการใช้เครื่องมือ AI ช่วยทำวิจัย',
+        abstractTh: 'การวิจัยครั้งนี้มีวัตถุประสงค์เพื่อ 1) เปรียบเทียบประสิทธิภาพและระยะเวลาในการทบทวนวรรณกรรมของนักศึกษาระดับบัณฑิตศึกษาก่อนและหลังการใช้กระบวนการทำงานร่วมกับเครื่องมือปัญญาประดิษฐ์ (AI Research Workflow) และ 2) ศึกษาความตระหนักรู้ทางจริยธรรมวิชาการในการใช้งาน AI กลุ่มตัวอย่างคือนักศึกษาระดับบัณฑิตศึกษา จำนวน 60 คน ได้มาจากการเลือกแบบเจาะจง เครื่องมือที่ใช้ในการวิจัย ได้แก่ แนวทางการใช้เครื่องมือ AI 8 ชนิดตามขั้นตอนการวิจัย แบบประเมินคุณภาพบททบทวนวรรณกรรม และแบบวัดความตระหนักรู้ทางจริยธรรม วิเคราะห์ข้อมูลด้วยสถิติเชิงพรรณนาและสถิติทดสอบที (Paired-samples t-test)\n\nผลการวิจัยพบว่า นักศึกษาที่ใช้กระบวนการทำงานร่วมกับ AI สามารถลดระยะเวลาในการสืบค้นและสังเคราะห์วรรณกรรมลงได้ร้อยละ 42.5 และมีคะแนนคุณภาพการสังเคราะห์วรรณกรรมสูงขึ้นอย่างมีนัยสำคัญทางสถิติที่ระดับ .05 นอกจากนี้ กลุ่มตัวอย่างมีความตระหนักรู้ในการตรวจสอบความถูกต้องของข้อมูล (Hallucination) และรายการอ้างอิง (Citation Verification) อยู่ในระดับมากที่สุด ซึ่งสะท้อนให้เห็นว่าการบูรณาการเครื่องมือ AI อย่างเป็นระบบควบคู่กับกรอบจริยธรรมช่วยยกระดับคุณภาพงานวิจัยได้อย่างมีประสิทธิภาพ',
+        abstractEn: 'This study aimed to (1) compare literature review efficiency and time spent by graduate students before and after adopting a structured AI Research Workflow, and (2) examine their academic integrity awareness regarding AI usage. The sample consisted of 60 graduate students selected via purposive sampling. Instruments included an 8-tool AI workflow guide, a literature synthesis rubric, and an academic integrity scale. Data were analyzed using descriptive statistics and paired-samples t-tests. Findings revealed a 42.5% reduction in literature review time and significantly higher synthesis quality scores (p < .05), alongside a very high level of ethical awareness in verifying hallucinations and citations.',
+        keywords: 'ปัญญาประดิษฐ์เชิงสร้างสรรค์, การทบทวนวรรณกรรม, จริยธรรมการวิจัย, กระบวนการทำวิจัยด้วย AI',
+        ch1Background: 'ในยุคดิจิทัลที่องค์ความรู้ทางวิชาการขยายตัวอย่างรวดเร็ว นักวิจัยและนักศึกษาระดับบัณฑิตศึกษาต้องเผชิญกับปริมาณบทความวิจัยที่เพิ่มขึ้นอย่างมหาศาล ทำให้ขั้นตอนการสืบค้นและทบทวนวรรณกรรมใช้เวลานานและมีความซับซ้อนสูง ปัจจุบันเครื่องมือปัญญาประดิษฐ์เชิงสร้างสรรค์ (Generative AI) เช่น ChatGPT, Consensus, SciSpace และ QuillBot ได้เข้ามามีบทบาทสำคัญในการช่วยลดภาระงานซ้ำซ้อน\n\nอย่างไรก็ตาม การนำ AI มาใช้โดยขาดกระบวนการที่เป็นระบบอาจก่อให้เกิดความเสี่ยงทางวิชาการ เช่น ปัญหาการแต่งข้อมูลเอง (Hallucination) อคติของข้อมูล (Bias) และการละเมิดลิขสิทธิ์ (Plagiarism) ดังนั้น การออกแบบกระบวนการทำงานวิจัยร่วมกับ AI อย่างเป็นขั้นตอนควบคู่กับเกณฑ์ตรวจสอบจริยธรรมจึงมีความสำคัญอย่างยิ่ง',
+        ch1Objectives: '1. เพื่อเปรียบเทียบประสิทธิภาพและระยะเวลาในการทบทวนวรรณกรรมของนักศึกษาระดับบัณฑิตศึกษาก่อนและหลังการใช้กระบวนการ AI Research Workflow\n2. เพื่อศึกษาความตระหนักรู้ทางจริยธรรมวิชาการและการตรวจสอบความถูกต้องของข้อมูลในการใช้ AI ทำวิจัย',
+        ch1Scope: '1. ประชากรและกลุ่มตัวอย่าง: นักศึกษาระดับบัณฑิตศึกษาที่ลงทะเบียนเรียนรายวิชาระเบียบวิธีวิจัย ภาคการศึกษาที่ 1 ปีการศึกษา 2569 จำนวน 60 คน\n2. เนื้อหา: ครอบคลุมการใช้งานเครื่องมือ AI 8 ตัวตามลำดับกระบวนการวิจัย 5 ขั้นตอน ควบคู่กับเกณฑ์ตรวจสอบจริยธรรม 4 ประการ',
+        ch2Theory: 'แนวคิดเกี่ยวกับปัญญาประดิษฐ์เพื่อการวิจัย (AI for Research) เน้นบทบาทของ AI ในฐานะผู้ช่วยเสริมศักยภาพมนุษย์ (Human-in-the-loop) โดยแบ่งออกเป็น 4 กลุ่มหลัก ได้แก่ 1) กลุ่มช่วยระดมสมองและโครงร่าง 2) กลุ่มสืบค้นและวิเคราะห์เอกสารวิชาการ 3) กลุ่มปรับปรุงภาษาและการอ้างอิง และ 4) กลุ่มสื่อสารข้อมูลด้วยภาพ (Data Visualization)',
+        ch2Related: 'จากการทบทวนวรรณกรรมและสังเคราะห์งานวิจัยที่เกี่ยวข้อง พบว่าการใช้เครื่องมือเฉพาะทางด้านวิชาการ เช่น SciSpace และ Consensus ช่วยลดความคลาดเคลื่อนของการอ้างอิงได้ดีกว่าการใช้แชตบอตทั่วไปเพียงอย่างเดียว ดังสรุปในตารางสังเคราะห์วรรณกรรมด้านล่าง',
+        ch2Gap: 'งานวิจัยที่ผ่านมาส่วนใหญ่มุ่งเน้นการประเมินเครื่องมือ AI แบบแยกส่วนเป็นรายตัว แต่ยังขาดการศึกษาที่บูรณาการเครื่องมือ AI หลายชนิดเข้าด้วยกันเป็นกระบวนการทำงานแบบครบวงจร (End-to-End Workflow) ควบคู่กับระบบตรวจสอบจริยธรรมและการเปิดเผยการใช้ AI ก่อนการตีพิมพ์',
+        ch3Sample: 'ประชากร ได้แก่ นักศึกษาระดับบัณฑิตศึกษาที่กำลังจัดทำวิทยานิพนธ์ กลุ่มตัวอย่าง จำนวน 60 คน ได้มาจากการเลือกแบบเจาะจง (Purposive Sampling) โดยคัดเลือกผู้ที่มีความพร้อมด้านอุปกรณ์และยินยอมเข้าร่วมการวิจัย',
+        ch3Instrument: '1. เว็บแอปพลิเคชัน AI Research Workflow Studio\n2. แบบประเมินคุณภาพบททบทวนวรรณกรรม (Rubric Score) ตรวจสอบ IOC โดยผู้ทรงคุณวุฒิ 3 ท่าน ได้ค่าระหว่าง 0.67–1.00\n3. แบบวัดความตระหนักรู้ทางจริยธรรมการใช้ AI มีค่าความเชื่อมั่นสัมประสิทธิ์แอลฟาของครอนบาคเท่ากับ 0.89',
+        ch3DataCollection: 'ดำเนินการเก็บข้อมูลในภาคการศึกษาที่ 1 ปีการศึกษา 2569 โดยให้กลุ่มตัวอย่างทำแบบทดสอบทบทวนวรรณกรรมก่อนใช้กระบวนการ (Pre-test) อบรมการใช้ AI ทั้ง 8 ตัวตามลำดับขั้นตอนเป็นเวลา 4 สัปดาห์ จากนั้นประเมินผลหลังใช้กระบวนการ (Post-test)',
+        ch3Statistics: 'วิเคราะห์ข้อมูลเชิงปริมาณด้วยค่าเฉลี่ย (Mean) ส่วนเบี่ยงเบนมาตรฐาน (S.D.) ค่าร้อยละ และเปรียบเทียบความแตกต่างก่อน-หลังด้วยสถิติ Paired-samples t-test ที่ระดับนัยสำคัญทางสถิติ .05',
+        ch4Results: '1. ด้านประสิทธิภาพและเวลา: กลุ่มตัวอย่างใช้เวลาในการทบทวนวรรณกรรมเฉลี่ยลดลงจาก 14.2 ชั่วโมง เหลือ 8.16 ชั่วโมง (ลดลงร้อยละ 42.5) และมีคะแนนคุณภาพการสังเคราะห์วรรณกรรมหลังการใช้กระบวนการ (Mean = 4.45, S.D. = 0.48) สูงกว่าก่อนการใช้ (Mean = 3.62, S.D. = 0.55) อย่างมีนัยสำคัญทางสถิติที่ระดับ .05\n2. ด้านความตระหนักรู้ทางจริยธรรม: กลุ่มตัวอย่างมีคะแนนเฉลี่ยความตระหนักรู้ในภาพรวมอยู่ในระดับมากที่สุด (Mean = 4.62, S.D. = 0.41) โดยด้านที่มีคะแนนสูงสุดคือการตรวจสอบรายการอ้างอิงจากฐานข้อมูลจริงก่อนนำไปใช้',
+        ch5Summary: 'การใช้กระบวนการ AI Research Workflow ที่จัดเรียงเครื่องมือให้เหมาะสมกับแต่ละขั้นตอนช่วยเพิ่มความรวดเร็วและคุณภาพของบททบทวนวรรณกรรมได้อย่างชัดเจน พร้อมทั้งส่งเสริมให้นักวิจัยตระหนักถึงความสำคัญของการตรวจสอบข้อเท็จจริงและจริยธรรมทางวิชาการ',
+        ch5Discussion: 'ผลการวิจัยสอดคล้องกับแนวคิด Human-in-the-loop ที่ระบุว่า AI จะเกิดประโยชน์สูงสุดเมื่อผู้วิจัยกำหนดคำสั่ง (Prompt) อย่างมีโครงสร้างและเลือกใช้เครื่องมือให้ตรงกับลักษณะงาน เช่น ใช้ SciSpace อ่านไฟล์ PDF แทนการให้ AI ทั่วไปคาดเดาเนื้อหา ซึ่งช่วยลดปัญหา Hallucination ได้อย่างมีนัยสำคัญ',
+        ch5Recommendations: '1. ข้อเสนอแนะในการนำผลการวิจัยไปใช้: สถาบันอุดมศึกษาควรจัดอบรมเชิงปฏิบัติการด้าน Prompt Engineering ควบคู่กับจริยธรรมการใช้ AI ให้แก่นักศึกษาบัณฑิตศึกษา\n2. ข้อเสนอแนะสำหรับการวิจัยครั้งต่อไป: ควรศึกษาระยะยาว (Longitudinal Study) เพื่อติดตามผลกระทบของการใช้ AI ต่ออัตราการได้รับการตอบรับตีพิมพ์ในวารสารระดับนานาชาติ'
+      },
+      literatureMatrix: [
+        {
+          id: 'lit-1',
+          authorYear: 'Dwivedi et al. (2023)',
+          methodology: 'การวิเคราะห์เชิงสังเคราะห์จากผู้เชี่ยวชาญสหวิทยาการ',
+          findings: 'Generative AI ช่วยเพิ่มผลิตภาพการเขียนและสรุปข้อมูลได้สูง แต่มีความเสี่ยงเรื่องความถูกต้องและอคติ',
+          gap: 'ยังไม่ได้ทดสอบกระบวนการทำงานร่วมกับเครื่องมือ AI เฉพาะทางด้านวิชาการหลายตัวพร้อมกัน'
+        },
+        {
+          id: 'lit-2',
+          authorYear: 'กองเทคโนโลยีสารสนเทศ ม.มหิดล (2568)',
+          methodology: 'บทความวิชาการและแนวปฏิบัติการใช้งาน AI เพื่อการวิจัย',
+          findings: 'จำแนก AI 7 เครื่องมือตามลักษณะงาน พร้อมระบุ 4 ข้อควรระวังสำคัญ (Hallucination, Bias, Plagiarism, Citation)',
+          gap: 'ยังไม่มีเครื่องมือเว็บแอปพลิเคชันที่รวม Workflow และระบบตรวจสอบจริยธรรมไว้ในที่เดียว'
+        },
+        {
+          id: 'lit-3',
+          authorYear: 'สำนักวิจัยและพัฒนา ม.อ. (2568)',
+          methodology: 'การรวบรวมและประเมินเครื่องมือ AI ผู้ช่วยนักวิจัย',
+          findings: 'SciSpace, QuillBot และ Grammarly ช่วยลดภาระการอ่านเปเปอร์ภาษาอังกฤษและการเกลาภาษาได้ชัดเจน',
+          gap: 'ขาดการวัดผลเชิงปริมาณด้านเวลาที่ลดลงและคะแนนคุณภาพการสังเคราะห์วรรณกรรม'
+        }
+      ],
+      figures: [
+        {
+          id: 'fig-1',
+          dataUrl: DEMO_SVG_INFOGRAPHIC,
+          caption: 'ภาพที่ 1 สรุปผลการเปรียบเทียบประสิทธิภาพด้านเวลา คุณภาพการสังเคราะห์ และความตระหนักรู้ทางจริยธรรม (N = 60)'
+        }
+      ],
+      referencesList: [
+        {
+          id: 'ref-1',
+          author: 'กองเทคโนโลยีสารสนเทศ มหาวิทยาลัยมหิดล',
+          year: '2568',
+          title: 'เครื่องมือ AI เพื่อการทำวิจัยและข้อควรระวังทางจริยธรรม',
+          source: 'มหาวิทยาลัยมหิดล',
+          details: 'https://muit.mahidol.ac.th/update/post-65/'
+        },
+        {
+          id: 'ref-2',
+          author: 'สำนักวิจัยและพัฒนา มหาวิทยาลัยสงขลานครินทร์',
+          year: '2568',
+          title: 'แนะนำเครื่องมือ AI ผู้ช่วยนักวิจัยยุคใหม่',
+          source: 'มหาวิทยาลัยสงขลานครินทร์',
+          details: 'https://research.psu.ac.th/news/interesting-article/10743/'
+        },
+        {
+          id: 'ref-3',
+          author: 'Dwivedi, Y. K., Kshetri, N., Hughes, L., & Slade, E. L.',
+          year: '2023',
+          title: 'Opinion Paper: "So what if ChatGPT wrote it?" Multidisciplinary perspectives on generative conversational AI for research',
+          source: 'International Journal of Information Management',
+          details: '71, 102642'
+        }
+      ],
+      disclosure: {
+        enabled: true,
+        tools: ['ChatGPT', 'Consensus', 'SciSpace', 'QuillBot', 'Napkin AI'],
+        purposes: ['ideation', 'literature', 'language', 'visual']
+      },
+      ethics: {
+        hallucination: true,
+        bias: true,
+        plagiarism: true,
+        citation: true
+      }
+    };
+
+    let state = loadState();
+    let pendingModalAction = null;
+
+    // =========================================================================
+    // 2. PERSISTENCE (LocalStorage Auto-save)
+    // =========================================================================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(saved);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          data: { ...DEFAULT_STATE.data, ...(parsed.data || {}) },
+          disclosure: { ...DEFAULT_STATE.disclosure, ...(parsed.disclosure || {}) },
+          ethics: { ...DEFAULT_STATE.ethics, ...(parsed.ethics || {}) },
+          literatureMatrix: Array.isArray(parsed.literatureMatrix) ? parsed.literatureMatrix : [],
+          figures: Array.isArray(parsed.figures) ? parsed.figures : [],
+          referencesList: Array.isArray(parsed.referencesList) ? parsed.referencesList : []
+        };
+      } catch (e) {
+        console.error('Load state error:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateProgressUI();
+        renderPreview();
+      } catch (e) {
+        console.error('Save state error:', e);
+        showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาลดขนาดรูปภาพหรือสำรองไฟล์ .json', true);
+      }
+    }
+
+    // =========================================================================
+    // 3. ACCURATE THAI & ENGLISH WORD COUNTER (Intl.Segmenter + Fallback)
+    // =========================================================================
+    function countWordsAccurate(text) {
+      const cleaned = (text || '').trim();
+      if (!cleaned) return 0;
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        try {
+          const segmenter = new Intl.Segmenter('th', { granularity: 'word' });
+          let count = 0;
+          for (const seg of segmenter.segment(cleaned)) {
+            if (seg.isWordLike) count++;
+          }
+          return count;
+        } catch (e) {
+          // Fallback below
+        }
+      }
+      return cleaned.split(/\s+/).filter(Boolean).length;
+    }
+
+    function getTotalDocumentWords() {
+      const textParts = Object.values(state.data);
+      state.literatureMatrix.forEach(row => {
+        textParts.push(row.authorYear, row.methodology, row.findings, row.gap);
+      });
+      state.figures.forEach(f => textParts.push(f.caption));
+      return countWordsAccurate(textParts.join(' '));
+    }
+
+    function renderAbstractWordCounter(text) {
+      const count = countWordsAccurate(text);
+      let colorClass = 'text-botanical-leaf bg-botanical-card2 border-botanical-border';
+      let statusText = 'เกณฑ์มาตรฐาน 250–300 คำ';
+      if (count >= 200 && count <= 300) {
+        colorClass = 'text-emerald-300 bg-emerald-950/70 border-emerald-500/40';
+        statusText = 'อยู่ในเกณฑ์มาตรฐาน (250–300 คำ)';
+      } else if (count > 300) {
+        colorClass = 'text-rose-300 bg-rose-950/70 border-rose-500/40';
+        statusText = 'เกินเกณฑ์ 300 คำ (ควรกระชับลง)';
+      } else if (count > 0 && count < 200) {
+        colorClass = 'text-amber-300 bg-amber-950/60 border-amber-500/35';
+        statusText = 'ยังไม่ถึง 250 คำ';
+      }
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 text-[11px]">
+          <span class="px-2.5 py-0.5 rounded-full border font-medium ${colorClass}">
+            <i class="fa-solid fa-calculator mr-1"></i>นับได้ ${count} คำ • ${statusText}
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. STATE MUTATIONS
+    // =========================================================================
+    function updateField(field, value) {
+      state.data[field] = value;
+      saveState();
+      if (field === 'titleTh' || field === 'mainObjective') {
+        renderPromptsOnly();
+      }
+      if (field === 'abstractTh') {
+        const el = document.getElementById('abstract-th-counter');
+        if (el) el.innerHTML = renderAbstractWordCounter(value);
+      }
+      if (field === 'abstractEn') {
+        const el = document.getElementById('abstract-en-counter');
+        if (el) el.innerHTML = renderAbstractWordCounter(value);
+      }
+    }
+
+    function setStep(stepId) {
+      state.currentStep = stepId;
+      saveState();
+      renderWorkspace();
+      renderStepper();
+      const scrollEl = document.getElementById('workspace-scroll');
+      if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMobileTab(tab) {
+      state.mobileTab = tab;
+      const ws = document.getElementById('workspace-pane');
+      const pv = document.getElementById('preview-pane');
+      const btnWs = document.getElementById('mobile-tab-workspace');
+      const btnPv = document.getElementById('mobile-tab-preview');
+
+      if (tab === 'workspace') {
+        ws.classList.remove('hidden');
+        pv.classList.add('hidden');
+        pv.classList.remove('flex');
+        btnWs.className = 'flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-moss text-white border border-botanical-leaf/30';
+        btnPv.className = 'flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-card text-botanical-leaf border border-botanical-border';
+      } else {
+        ws.classList.add('hidden');
+        pv.classList.remove('hidden');
+        pv.classList.add('flex');
+        btnPv.className = 'flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-moss text-white border border-botanical-leaf/30';
+        btnWs.className = 'flex-1 py-2 rounded-xl text-xs font-semibold transition bg-botanical-card text-botanical-leaf border border-botanical-border';
+      }
+    }
+
+    function setPromptLang(lang) {
+      state.promptLang = lang;
+      saveState();
+      renderPromptsOnly();
+    }
+
+    function setDocFont(fontMode) {
+      state.docFont = fontMode;
+      saveState();
+      updateFontSwitcherUI();
+    }
+
+    function toggleBasicInfo() {
+      state.basicInfoOpen = !state.basicInfoOpen;
+      const body = document.getElementById('basic-info-body');
+      const chev = document.getElementById('basic-info-chevron');
+      if (state.basicInfoOpen) {
+        body.classList.remove('hidden');
+        chev.classList.remove('-rotate-90');
+      } else {
+        body.classList.add('hidden');
+        chev.classList.add('-rotate-90');
+      }
+    }
+
+    // --- Feature 6: Literature Review Matrix ---
+    function addLiteratureRow() {
+      state.literatureMatrix.push({
+        id: 'lit-' + Date.now(),
+        authorYear: '',
+        methodology: '',
+        findings: '',
+        gap: ''
+      });
+      saveState();
+      renderLiteratureMatrixEditor();
+    }
+
+    function updateLiteratureRow(idx, key, val) {
+      if (state.literatureMatrix[idx]) {
+        state.literatureMatrix[idx][key] = val;
+        saveState();
+      }
+    }
+
+    function removeLiteratureRow(idx) {
+      state.literatureMatrix.splice(idx, 1);
+      saveState();
+      renderLiteratureMatrixEditor();
+    }
+
+    // --- Feature 4: Figure Upload & Caption ---
+    function handleFigureUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const nextNum = state.figures.length + 1;
+          state.figures.push({
+            id: 'fig-' + Date.now() + Math.random().toString(36).slice(2, 6),
+            dataUrl: e.target.result,
+            caption: `ภาพที่ ${nextNum} ${file.name.replace(/\.[^/.]+$/, '')}`
+          });
+          saveState();
+          renderFiguresEditor();
+          showToast('เพิ่มรูปภาพประกอบในบทที่ 4 แล้ว');
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function updateFigureCaption(idx, val) {
+      if (state.figures[idx]) {
+        state.figures[idx].caption = val;
+        saveState();
+      }
+    }
+
+    function removeFigure(idx) {
+      state.figures.splice(idx, 1);
+      saveState();
+      renderFiguresEditor();
+    }
+
+    // --- Feature 5: Citation Builder (APA 7th / Vancouver) ---
+    function setCitationFormat(fmt) {
+      state.citationFormat = fmt;
+      saveState();
+      renderReferencesEditor();
+    }
+
+    function addReferenceItem() {
+      const author = document.getElementById('cit-author')?.value.trim() || '';
+      const year = document.getElementById('cit-year')?.value.trim() || '';
+      const title = document.getElementById('cit-title')?.value.trim() || '';
+      const source = document.getElementById('cit-source')?.value.trim() || '';
+      const details = document.getElementById('cit-details')?.value.trim() || '';
+
+      if (!author || !title) {
+        showToast('กรุณากรอกอย่างน้อย "ชื่อผู้แต่ง" และ "ชื่อบทความ/หนังสือ"', true);
+        return;
+      }
+
+      state.referencesList.push({
+        id: 'ref-' + Date.now(),
+        author, year, title, source, details
+      });
+
+      // Clear inputs
+      ['cit-author', 'cit-year', 'cit-title', 'cit-source', 'cit-details'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      saveState();
+      renderReferencesEditor();
+      showToast('เพิ่มรายการบรรณานุกรมเรียบร้อยแล้ว');
+    }
+
+    function removeReferenceItem(idx) {
+      state.referencesList.splice(idx, 1);
+      saveState();
+      renderReferencesEditor();
+    }
+
+    function formatSingleCitation(ref, index, fmt) {
+      const a = escapeHtml(ref.author);
+      const y = escapeHtml(ref.year);
+      const t = escapeHtml(ref.title);
+      const s = escapeHtml(ref.source);
+      const d = escapeHtml(ref.details);
+
+      if (fmt === 'vancouver') {
+        // Vancouver: 1. Author. Title. Source. Year;Details.
+        return `${index + 1}. ${a}. ${t}. ${s ? s + '.' : ''} ${y ? y + (d ? ';' + d : '') + '.' : d}`;
+      }
+      // APA 7th: Author. (Year). Title. *Source*, Details.
+      return `${a}. (${y || 'n.d.'}). ${t}. ${s ? `<em>${s}</em>` : ''}${s && d ? ', ' : ''}${d}${d ? '.' : ''}`;
+    }
+
+    // --- Feature 2: AI Disclosure Statement ---
+    function toggleDisclosureEnabled(checked) {
+      state.disclosure.enabled = checked;
+      saveState();
+      renderDisclosurePreviewBox();
+    }
+
+    function toggleDisclosureTool(toolName, checked) {
+      const set = new Set(state.disclosure.tools);
+      if (checked) set.add(toolName); else set.delete(toolName);
+      state.disclosure.tools = Array.from(set);
+      saveState();
+      renderDisclosurePreviewBox();
+    }
+
+    function toggleDisclosurePurpose(purposeId, checked) {
+      const set = new Set(state.disclosure.purposes);
+      if (checked) set.add(purposeId); else set.delete(purposeId);
+      state.disclosure.purposes = Array.from(set);
+      saveState();
+      renderDisclosurePreviewBox();
+    }
+
+    function generateDisclosureTexts() {
+      const tools = state.disclosure.tools;
+      const purposes = DISCLOSURE_PURPOSES.filter(p => state.disclosure.purposes.includes(p.id));
+      if (!state.disclosure.enabled || tools.length === 0) {
+        return { th: '', en: '' };
+      }
+      const toolsStr = tools.join(', ');
+      const purpTh = purposes.length ? purposes.map(p => p.th).join(', ') : 'สนับสนุนกระบวนการทำวิจัย';
+      const purpEn = purposes.length ? purposes.map(p => p.en).join(', ') : 'assisting the research workflow';
+
+      const th = `ระหว่างการจัดเตรียมต้นฉบับงานวิจัยฉบับนี้ ผู้วิจัยได้ใช้เครื่องมือปัญญาประดิษฐ์เชิงสร้างสรรค์ ได้แก่ ${toolsStr} โดยมีวัตถุประสงค์เพื่อ${purpTh} ทั้งนี้ ผู้วิจัยได้ตรวจสอบ ปรับปรุง และรับผิดชอบต่อความถูกต้องของเนื้อหา ข้อเท็จจริง และจริยธรรมทางวิชาการของเอกสารฉบับนี้ทั้งหมดแต่เพียงผู้เดียว`;
+      const en = `During the preparation of this work, the author(s) used ${toolsStr} in order to assist with ${purpEn}. After using these tools, the author(s) reviewed, verified, and edited the content as needed and take(s) full responsibility for the accuracy and academic integrity of the publication.`;
+      return { th, en };
+    }
+
+    // --- Ethics Checklist ---
+    function toggleEthics(key, checked) {
+      state.ethics[key] = checked;
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. RENDERING UI
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateProgressUI() {
+      const d = state.data;
+      const checks = [
+        d.titleTh, d.abstractTh, d.ch1Background, d.ch2Theory,
+        d.ch3Sample, d.ch4Results, d.ch5Summary,
+        state.literatureMatrix.length > 0 ? 'ok' : '',
+        state.referencesList.length > 0 ? 'ok' : ''
+      ];
+      const filled = checks.filter(x => String(x || '').trim().length > 0).length;
+      const ethCount = Object.values(state.ethics).filter(Boolean).length;
+      const pct = Math.round(((filled + (ethCount / 4) * 2) / (checks.length + 2)) * 100);
+
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+
+      const ethBadge = document.getElementById('ethics-mini-badge');
+      ethBadge.textContent = `จริยธรรม ${ethCount}/4`;
+      ethBadge.className = ethCount === 4
+        ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-500/40'
+        : 'text-[11px] px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300 border border-amber-500/30';
+
+      document.getElementById('total-word-badge').innerHTML = `<i class="fa-solid fa-align-left mr-1 text-botanical-leaf"></i>รวม ${getTotalDocumentWords().toLocaleString()} คำ`;
+    }
+
+    function updateFontSwitcherUI() {
+      const minBtn = document.getElementById('font-minimal-btn');
+      const sarBtn = document.getElementById('font-sarabun-btn');
+      const printArea = document.getElementById('print-area');
+
+      if (state.docFont === 'minimal') {
+        minBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white transition';
+        sarBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-botanical-leaf hover:text-white transition';
+        printArea.classList.remove('font-mode-sarabun');
+        printArea.classList.add('font-mode-minimal');
+      } else {
+        sarBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white transition';
+        minBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-botanical-leaf hover:text-white transition';
+        printArea.classList.remove('font-mode-minimal');
+        printArea.classList.add('font-mode-sarabun');
+      }
+    }
+
+    function syncBasicInputs() {
+      ['titleTh', 'titleEn', 'author', 'affiliation', 'year', 'mainObjective'].forEach(key => {
+        const el = document.getElementById(`inp-${key}`);
+        if (el) el.value = state.data[key] || '';
+      });
+    }
+
+    function renderStepper() {
+      const nav = document.getElementById('stepper-nav');
+      nav.innerHTML = STEPS_CONFIG.map(step => {
+        const isActive = state.currentStep === step.id;
+        return `
+          <button onclick="setStep(${step.id})"
+            class="px-2 py-2 rounded-xl text-[11px] font-medium text-center transition truncate border ${
+              isActive
+                ? 'bg-botanical-moss text-white border-botanical-leaf/40 shadow-sm font-semibold'
+                : 'bg-botanical-card text-botanical-leaf border-botanical-border hover:bg-botanical-card2'
+            }" title="${escapeHtml(step.title)}">
+            ${escapeHtml(step.short)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function formatPromptText(raw) {
+      const topic = state.data.titleTh.trim() || '[ระบุหัวข้อวิจัยในข้อมูลเบื้องต้น]';
+      const obj = state.data.mainObjective.trim() || '[ระบุวัตถุประสงค์หลักในข้อมูลเบื้องต้น]';
+      return raw.replaceAll('[TOPIC]', topic).replaceAll('[OBJECTIVE]', obj);
+    }
+
+    function renderPromptsOnly() {
+      const container = document.getElementById('prompts-list-container');
+      if (!container) return;
+      const step = STEPS_CONFIG.find(s => s.id === state.currentStep);
+      const lang = state.promptLang;
+
+      container.innerHTML = step.prompts.map((p, idx) => {
+        const text = formatPromptText(lang === 'th' ? p.th : p.en);
+        return `
+          <div class="botanical-card-alt rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-botanical-moss text-botanical-leafLight">${escapeHtml(p.tool)}</span>
+                <span class="text-xs font-semibold text-botanical-leafLight">${escapeHtml(p.title)}</span>
+              </div>
+              <button onclick="copyPrompt(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#06140e] hover:bg-botanical-moss text-botanical-leafLight border border-botanical-border transition">
+                <i class="fa-regular fa-copy"></i> คัดลอก
+              </button>
+            </div>
+            <p id="prompt-text-${idx}" class="text-xs text-[#dce8d7] leading-relaxed whitespace-pre-line bg-[#06140e]/60 p-2.5 rounded-lg border border-botanical-border">${escapeHtml(text)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const thBtn = document.getElementById('lang-th-btn');
+      const enBtn = document.getElementById('lang-en-btn');
+      if (thBtn && enBtn) {
+        thBtn.className = lang === 'th' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white' : 'px-2.5 py-1 rounded-lg text-[11px] text-botanical-leaf hover:text-white';
+        enBtn.className = lang === 'en' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white' : 'px-2.5 py-1 rounded-lg text-[11px] text-botanical-leaf hover:text-white';
+      }
+    }
+
+    function renderLiteratureMatrixEditor() {
+      const container = document.getElementById('lit-matrix-editor');
+      if (!container) return;
+      if (state.literatureMatrix.length === 0) {
+        container.innerHTML = `<p class="text-xs text-botanical-leaf/60 italic text-center py-4 bg-[#06140e]/40 rounded-xl border border-dashed border-botanical-border">ยังไม่มีข้อมูลในตาราง กด "+ เพิ่มแถวงานวิจัย" เพื่อเริ่มสังเคราะห์วรรณกรรม</p>`;
+        return;
+      }
+      container.innerHTML = state.literatureMatrix.map((row, idx) => `
+        <div class="botanical-card-alt rounded-xl p-3 space-y-2.5 relative">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-botanical-leafLight">รายการที่ ${idx + 1}</span>
+            <button onclick="removeLiteratureRow(${idx})" class="text-xs text-rose-400 hover:text-rose-300 transition" title="ลบแถวนี้">
+              <i class="fa-solid fa-trash-can"></i> ลบ
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(row.authorYear)}" oninput="updateLiteratureRow(${idx}, 'authorYear', this.value)" placeholder="ผู้แต่ง / ปี (เช่น Smith, 2024)" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+            <input type="text" value="${escapeHtml(row.methodology)}" oninput="updateLiteratureRow(${idx}, 'methodology', this.value)" placeholder="วิธีวิจัย / กลุ่มตัวอย่าง" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+            <input type="text" value="${escapeHtml(row.findings)}" oninput="updateLiteratureRow(${idx}, 'findings', this.value)" placeholder="ผลลัพธ์หลัก" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+            <input type="text" value="${escapeHtml(row.gap)}" oninput="updateLiteratureRow(${idx}, 'gap', this.value)" placeholder="ช่องว่างการวิจัย (Research Gap)" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFiguresEditor() {
+      const container = document.getElementById('figures-editor-list');
+      if (!container) return;
+      if (state.figures.length === 0) {
+        container.innerHTML = `<p class="text-xs text-botanical-leaf/60 italic text-center py-4 bg-[#06140e]/40 rounded-xl border border-dashed border-botanical-border">ยังไม่มีรูปภาพประกอบ อัปโหลดภาพ Infographic จาก Napkin AI หรือกราฟผลวิจัยด้านบน</p>`;
+        return;
+      }
+      container.innerHTML = state.figures.map((fig, idx) => `
+        <div class="botanical-card-alt rounded-xl p-3 flex flex-col sm:flex-row gap-3 items-start">
+          <img src="${fig.dataUrl}" alt="Preview" class="w-full sm:w-32 h-24 object-contain bg-white rounded-lg p-1 shrink-0" />
+          <div class="flex-1 w-full space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-botanical-leafLight">รูปภาพที่ ${idx + 1}</span>
+              <button onclick="removeFigure(${idx})" class="text-xs text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash-can"></i> ลบภาพ</button>
+            </div>
+            <input type="text" value="${escapeHtml(fig.caption)}" oninput="updateFigureCaption(${idx}, this.value)" placeholder="คำอธิบายภาพ เช่น ภาพที่ 1 แผนผังสรุปผล..." class="botanical-input w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReferencesEditor() {
+      const container = document.getElementById('references-list-editor');
+      if (!container) return;
+      const apaBtn = document.getElementById('fmt-apa-btn');
+      const vanBtn = document.getElementById('fmt-van-btn');
+      if (apaBtn && vanBtn) {
+        apaBtn.className = state.citationFormat === 'apa' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white' : 'px-2.5 py-1 rounded-lg text-[11px] text-botanical-leaf';
+        vanBtn.className = state.citationFormat === 'vancouver' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-botanical-moss text-white' : 'px-2.5 py-1 rounded-lg text-[11px] text-botanical-leaf';
+      }
+
+      if (state.referencesList.length === 0) {
+        container.innerHTML = `<p class="text-xs text-botanical-leaf/60 italic text-center py-3">ยังไม่มีรายการบรรณานุกรม กรอกฟอร์มด้านบนแล้วกด "+ เพิ่มบรรณานุกรม"</p>`;
+        return;
+      }
+      container.innerHTML = state.referencesList.map((ref, idx) => `
+        <div class="flex items-start justify-between gap-2 bg-[#06140e]/60 p-2.5 rounded-xl border border-botanical-border text-xs">
+          <div class="text-[#dce8d7] leading-relaxed">${formatSingleCitation(ref, idx, state.citationFormat)}</div>
+          <button onclick="removeReferenceItem(${idx})" class="text-rose-400 hover:text-rose-300 shrink-0 px-1.5" title="ลบรายการ"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function renderDisclosurePreviewBox() {
+      const box = document.getElementById('disclosure-live-box');
+      if (!box) return;
+      const { th, en } = generateDisclosureTexts();
+      if (!th) {
+        box.innerHTML = `<p class="text-xs text-botanical-leaf/60 italic">ไม่ได้เปิดใช้งานข้อความเปิดเผยการใช้ AI หรือยังไม่ได้เลือกเครื่องมือ</p>`;
+      } else {
+        box.innerHTML = `
+          <p class="text-xs text-[#dce8d7] leading-relaxed"><strong class="text-botanical-leafLight">TH:</strong> ${escapeHtml(th)}</p>
+          <p class="text-xs text-[#c2d4bc] leading-relaxed mt-2"><strong class="text-botanical-leafLight">EN:</strong> ${escapeHtml(en)}</p>
+        `;
+      }
+    }
+
+    function renderWorkspace() {
+      const container = document.getElementById('step-content-area');
+      const step = STEPS_CONFIG.find(s => s.id === state.currentStep);
+      const d = state.data;
+
+      // AI Tool Cards
+      const toolsHtml = step.tools.map(t => `
+        <a href="${t.url}" target="_blank" rel="noopener noreferrer"
+           class="group botanical-card-alt hover:border-botanical-leaf/50 rounded-xl p-3.5 transition flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-botanical-moss/80 text-botanical-leafLight mb-1">${escapeHtml(t.badge)}</span>
+              <h4 class="text-sm font-bold text-white group-hover:text-botanical-leafLight transition">${escapeHtml(t.name)}</h4>
+            </div>
+            <span class="w-7 h-7 rounded-lg bg-[#06140e]/70 group-hover:bg-botanical-moss text-botanical-leaf group-hover:text-white flex items-center justify-center transition shrink-0">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+            </span>
+          </div>
+          <p class="text-[11px] text-[#c2d4bc] mt-2 leading-relaxed">${escapeHtml(t.desc)}</p>
+        </a>
+      `).join('');
+
+      // Step-specific Input Form
+      let formHtml = '';
+      if (step.id === 1) {
+        formHtml = `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-botanical-leafLight mb-1">บทคัดย่อ (ภาษาไทย)</label>
+              <textarea rows="5" oninput="updateField('abstractTh', this.value)" placeholder="สรุปวัตถุประสงค์ กลุ่มตัวอย่าง วิธีวิจัย และผลลัพธ์สำคัญ..." class="botanical-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm">${escapeHtml(d.abstractTh)}</textarea>
+              <div id="abstract-th-counter">${renderAbstractWordCounter(d.abstractTh)}</div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-botanical-leafLight mb-1">Abstract (English)</label>
+              <textarea rows="4" oninput="updateField('abstractEn', this.value)" placeholder="Paste English abstract here..." class="botanical-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm">${escapeHtml(d.abstractEn)}</textarea>
+              <div id="abstract-en-counter">${renderAbstractWordCounter(d.abstractEn)}</div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-botanical-leafLight mb-1">คำสำคัญ (Keywords)</label>
+              <input type="text" value="${escapeHtml(d.keywords)}" oninput="updateField('keywords', this.value)" placeholder="เช่น ปัญญาประดิษฐ์, การทบทวนวรรณกรรม, จริยธรรมการวิจัย" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm" />
+            </div>
+            <div class="pt-3 border-t border-botanical-border space-y-3">
+              <h4 class="text-sm font-bold text-botanical-leafLight">บทที่ 1 บทนำ</h4>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">1.1 ความเป็นมาและความสำคัญของปัญหา</label>
+                <textarea rows="4" oninput="updateField('ch1Background', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch1Background)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">1.2 วัตถุประสงค์การวิจัย</label>
+                <textarea rows="3" oninput="updateField('ch1Objectives', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch1Objectives)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">1.3 ขอบเขตการวิจัย</label>
+                <textarea rows="3" oninput="updateField('ch1Scope', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch1Scope)}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.id === 2) {
+        formHtml = `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">2.1 แนวคิดและทฤษฎีพื้นฐาน</label>
+              <textarea rows="4" oninput="updateField('ch2Theory', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch2Theory)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">2.2 สรุปงานวิจัยที่เกี่ยวข้อง</label>
+              <textarea rows="3" oninput="updateField('ch2Related', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch2Related)}</textarea>
+            </div>
+
+            <!-- Feature 6: Literature Review Matrix -->
+            <div class="pt-3 border-t border-botanical-border space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-botanical-leafLight"><i class="fa-solid fa-table mr-1.5"></i>ตารางสังเคราะห์วรรณกรรม (Literature Matrix)</h4>
+                  <p class="text-[11px] text-botanical-leaf/80">แสดงเป็นตารางวิชาการในบทที่ 2 ของเอกสาร A4 และไฟล์ Word อัตโนมัติ</p>
+                </div>
+                <button onclick="addLiteratureRow()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition shrink-0">
+                  <i class="fa-solid fa-plus mr-1"></i>เพิ่มแถวงานวิจัย
+                </button>
+              </div>
+              <div id="lit-matrix-editor" class="space-y-2.5"></div>
+            </div>
+
+            <div class="pt-2">
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">2.3 ช่องว่างการวิจัย (Research Gap)</label>
+              <textarea rows="3" oninput="updateField('ch2Gap', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch2Gap)}</textarea>
+            </div>
+          </div>
+        `;
+      } else if (step.id === 3) {
+        formHtml = `
+          <div class="space-y-4">
+            <h4 class="text-sm font-bold text-botanical-leafLight">บทที่ 3 วิธีดำเนินการวิจัย</h4>
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">3.1 ประชากรและกลุ่มตัวอย่าง</label>
+              <textarea rows="3" oninput="updateField('ch3Sample', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch3Sample)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">3.2 เครื่องมือและการตรวจสอบคุณภาพ</label>
+              <textarea rows="3" oninput="updateField('ch3Instrument', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch3Instrument)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">3.3 การเก็บรวบรวมข้อมูล</label>
+              <textarea rows="3" oninput="updateField('ch3DataCollection', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch3DataCollection)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-botanical-leaf mb-1">3.4 การวิเคราะห์ข้อมูลและสถิติที่ใช้</label>
+              <textarea rows="3" oninput="updateField('ch3Statistics', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch3Statistics)}</textarea>
+            </div>
+          </div>
+        `;
+      } else if (step.id === 4) {
+        formHtml = `
+          <div class="space-y-5">
+            <div>
+              <label class="block text-xs font-semibold text-botanical-leafLight mb-1">บทที่ 4 ผลการวิจัย</label>
+              <textarea rows="6" oninput="updateField('ch4Results', this.value)" placeholder="นำเสนอผลการวิเคราะห์ข้อมูลตามลำดับวัตถุประสงค์พร้อมตัวเลขสถิติสำคัญ..." class="botanical-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch4Results)}</textarea>
+            </div>
+
+            <!-- Feature 4: Figure Upload & Caption -->
+            <div class="pt-3 border-t border-botanical-border space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-botanical-leafLight"><i class="fa-solid fa-image mr-1.5"></i>แนบรูปภาพประกอบ / Infographic จาก Napkin AI</h4>
+                  <p class="text-[11px] text-botanical-leaf/80">ภาพและคำอธิบายภาพจะแทรกในบทที่ 4 ของพรีวิว A4 และติดออกไปในไฟล์ Word/PDF</p>
+                </div>
+                <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition cursor-pointer shrink-0">
+                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i>อัปโหลดรูปภาพ
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleFigureUpload(event)" />
+                </label>
+              </div>
+              <div id="figures-editor-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        `;
+      } else if (step.id === 5) {
+        formHtml = `
+          <div class="space-y-5">
+            <!-- Chapter 5 -->
+            <div class="space-y-3">
+              <h4 class="text-sm font-bold text-botanical-leafLight">บทที่ 5 สรุป อภิปรายผล และข้อเสนอแนะ</h4>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">5.1 สรุปผลการวิจัย</label>
+                <textarea rows="3" oninput="updateField('ch5Summary', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch5Summary)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">5.2 การอภิปรายผล</label>
+                <textarea rows="4" oninput="updateField('ch5Discussion', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch5Discussion)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-botanical-leaf mb-1">5.3 ข้อเสนอแนะ</label>
+                <textarea rows="3" oninput="updateField('ch5Recommendations', this.value)" class="botanical-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(d.ch5Recommendations)}</textarea>
+              </div>
+            </div>
+
+            <!-- Feature 5: Citation Builder (APA 7th / Vancouver) -->
+            <div class="pt-4 border-t border-botanical-border space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-botanical-leafLight"><i class="fa-solid fa-book-bookmark mr-1.5"></i>ตัวช่วยสร้างบรรณานุกรมอัตโนมัติ</h4>
+                <div class="inline-flex bg-[#06140e] p-1 rounded-xl border border-botanical-border">
+                  <button id="fmt-apa-btn" onclick="setCitationFormat('apa')">APA 7th</button>
+                  <button id="fmt-van-btn" onclick="setCitationFormat('vancouver')">Vancouver</button>
+                </div>
+              </div>
+              <div class="botanical-card-alt rounded-xl p-3 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="cit-author" type="text" placeholder="ผู้แต่ง (เช่น สมชาย ใจดี หรือ Smith, J.)" class="botanical-input sm:col-span-2 px-2.5 py-1.5 rounded-lg text-xs" />
+                  <input id="cit-year" type="text" placeholder="ปี (เช่น 2568 / 2024)" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+                </div>
+                <input id="cit-title" type="text" placeholder="ชื่อบทความ / ชื่อหนังสือ" class="botanical-input w-full px-2.5 py-1.5 rounded-lg text-xs" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="cit-source" type="text" placeholder="ชื่อวารสาร / สำนักพิมพ์" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+                  <input id="cit-details" type="text" placeholder="ปีที่(ฉบับที่), หน้า หรือ DOI/URL" class="botanical-input px-2.5 py-1.5 rounded-lg text-xs" />
+                </div>
+                <button onclick="addReferenceItem()" class="w-full py-2 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition">
+                  <i class="fa-solid fa-plus mr-1"></i>เพิ่มเข้ารายการบรรณานุกรม
+                </button>
+              </div>
+              <div id="references-list-editor" class="space-y-2"></div>
+            </div>
+
+            <!-- Feature 2: AI Disclosure Statement Generator -->
+            <div class="pt-4 border-t border-botanical-border space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-botanical-leafLight"><i class="fa-solid fa-file-signature mr-1.5"></i>ตัวสร้างข้อความเปิดเผยการใช้ AI (AI Disclosure Statement)</h4>
+                <label class="inline-flex items-center gap-1.5 text-xs text-botanical-leaf cursor-pointer">
+                  <input type="checkbox" ${state.disclosure.enabled ? 'checked' : ''} onchange="toggleDisclosureEnabled(this.checked)" class="rounded accent-[#345436]" />
+                  <span>แสดงในเอกสาร</span>
+                </label>
+              </div>
+              <div class="botanical-card-alt rounded-xl p-3.5 space-y-3">
+                <div>
+                  <p class="text-[11px] font-semibold text-botanical-leaf mb-1.5">เลือก AI ที่ใช้งาน:</p>
+                  <div class="flex flex-wrap gap-2">
+                    ${AI_TOOLS_LIST.map(tool => `
+                      <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#06140e]/60 border border-botanical-border text-[11px] cursor-pointer">
+                        <input type="checkbox" ${state.disclosure.tools.includes(tool) ? 'checked' : ''} onchange="toggleDisclosureTool('${tool}', this.checked)" class="accent-[#345436]" />
+                        <span>${tool}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold text-botanical-leaf mb-1.5">วัตถุประสงค์การใช้งาน:</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    ${DISCLOSURE_PURPOSES.map(p => `
+                      <label class="inline-flex items-center gap-1.5 text-[11px] text-[#dce8d7] cursor-pointer">
+                        <input type="checkbox" ${state.disclosure.purposes.includes(p.id) ? 'checked' : ''} onchange="toggleDisclosurePurpose('${p.id}', this.checked)" class="accent-[#345436]" />
+                        <span>${p.th}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <div id="disclosure-live-box" class="bg-[#06140e]/75 p-3 rounded-xl border border-botanical-border"></div>
+              </div>
+            </div>
+
+            <!-- 4-Point Ethics Checklist -->
+            <div class="pt-4 border-t border-botanical-border space-y-2.5">
+              <h4 class="text-sm font-bold text-amber-300"><i class="fa-solid fa-shield-halved mr-1.5"></i>Checklist ตรวจสอบจริยธรรมการใช้ AI (4 ประการ)</h4>
+              ${[
+                { k: 'hallucination', title: '1. ตรวจสอบ Hallucination:', desc: 'ตรวจสอบข้อเท็จจริงและตัวเลขสถิติเทียบกับต้นฉบับแล้ว' },
+                { k: 'bias', title: '2. ตรวจสอบ Bias:', desc: 'ตรวจสอบแล้วว่าไม่มีอคติหรือความลำเอียงด้านเพศ เชื้อชาติ หรือวัฒนธรรม' },
+                { k: 'plagiarism', title: '3. ตรวจสอบ Plagiarism:', desc: 'เรียบเรียงด้วยสำนวนของตนเองและผ่านการตรวจความซ้ำซ้อนแล้ว' },
+                { k: 'citation', title: '4. ตรวจสอบ Citation:', desc: 'ยืนยันชื่อผู้แต่ง ปีพิมพ์ และชื่อวารสารจากฐานข้อมูลจริงครบถ้วนแล้ว' }
+              ].map(item => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#06140e]/60 border border-botanical-border cursor-pointer hover:border-botanical-leaf/40 transition">
+                  <input type="checkbox" ${state.ethics[item.k] ? 'checked' : ''} onchange="toggleEthics('${item.k}', this.checked)" class="mt-0.5 accent-[#345436]" />
+                  <span class="text-xs text-[#dce8d7]"><strong class="text-botanical-leafLight">${item.title}</strong> ${item.desc}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- Step Header -->
+        <div class="botanical-card rounded-2xl p-4">
+          <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-botanical-moss text-botanical-leafLight mb-1.5">ขั้นตอนที่ ${step.id} จาก 5</span>
+          <h2 class="text-base sm:text-lg font-bold text-botanical-leafLight">${escapeHtml(step.title)}</h2>
+          <p class="text-xs text-[#c2d4bc] mt-0.5">${escapeHtml(step.subtitle)}</p>
+        </div>
+
+        <!-- AI Tools Grid -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold text-botanical-leaf uppercase tracking-wider"><i class="fa-solid fa-robot mr-1.5"></i>เครื่องมือ AI แนะนำในขั้นตอนนี้</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${toolsHtml}</div>
+        </div>
+
+        <!-- Smart Prompts -->
+        <div class="botanical-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-botanical-leafLight"><i class="fa-solid fa-terminal mr-1.5 text-botanical-leaf"></i>ชุด Prompt แนะนำ (แทนที่หัวข้ออัตโนมัติ)</h3>
+            <div class="inline-flex bg-[#06140e] p-1 rounded-xl border border-botanical-border">
+              <button id="lang-th-btn" onclick="setPromptLang('th')">ไทย</button>
+              <button id="lang-en-btn" onclick="setPromptLang('en')">EN</button>
+            </div>
+          </div>
+          <div id="prompts-list-container" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Content Input Form -->
+        <div class="botanical-card rounded-2xl p-4 sm:p-5">
+          ${formHtml}
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex items-center justify-between pb-6">
+          <button onclick="setStep(${Math.max(1, step.id - 1)})" ${step.id === 1 ? 'disabled' : ''}
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-botanical-card2 text-botanical-leafLight border border-botanical-border hover:bg-botanical-moss/60 disabled:opacity-35 transition">
+            <i class="fa-solid fa-chevron-left mr-1"></i>ก่อนหน้า
+          </button>
+          ${step.id < 5 ? `
+            <button onclick="setStep(${step.id + 1})"
+              class="px-5 py-2 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition">
+              ขั้นตอนถัดไป <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+          ` : `
+            <button onclick="exportWord()"
+              class="px-5 py-2 rounded-xl text-xs font-semibold bg-botanical-moss hover:bg-botanical-mossHover text-white border border-botanical-leaf/30 transition">
+              <i class="fa-solid fa-file-word mr-1.5"></i>ส่งออกไฟล์ Word (.doc)
+            </button>
+          `}
+        </div>
+      `;
+
+      renderPromptsOnly();
+      if (step.id === 2) renderLiteratureMatrixEditor();
+      if (step.id === 4) renderFiguresEditor();
+      if (step.id === 5) {
+        renderReferencesEditor();
+        renderDisclosurePreviewBox();
+      }
+    }
+
+    // =========================================================================
+    // 6. LIVE A4 ACADEMIC DOCUMENT COMPILER
+    // =========================================================================
+    function formatParagraphs(text, fallback = '— ยังไม่ได้กรอกข้อมูลในส่วนนี้ —') {
+      const cleaned = (text || '').trim();
+      if (!cleaned) return `<p class="text-slate-400 italic text-xs mb-3">${fallback}</p>`;
+      return cleaned.split(/\n+/).filter(p => p.trim()).map(p => `<p class="academic-indent">${escapeHtml(p.trim())}</p>`).join('');
+    }
+
+    function renderLiteratureMatrixHTML() {
+      if (!state.literatureMatrix.length) return '';
+      return `
+        <p class="font-bold mt-4 mb-2">ตารางที่ 1 ตารางสังเคราะห์วรรณกรรมที่เกี่ยวข้อง (Literature Review Matrix)</p>
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">ผู้แต่ง / ปี</th>
+              <th style="width:24%;">วิธีวิจัย</th>
+              <th style="width:32%;">ผลลัพธ์หลัก</th>
+              <th style="width:26%;">ช่องว่างการวิจัย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.literatureMatrix.map(r => `
+              <tr>
+                <td>${escapeHtml(r.authorYear || '-')}</td>
+                <td>${escapeHtml(r.methodology || '-')}</td>
+                <td>${escapeHtml(r.findings || '-')}</td>
+                <td>${escapeHtml(r.gap || '-')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderFiguresHTML() {
+      if (!state.figures.length) return '';
+      return state.figures.map(fig => `
+        <div class="my-6 text-center">
+          <img src="${fig.dataUrl}" alt="${escapeHtml(fig.caption)}" style="max-width:100%; max-height:360px; margin:0 auto; border-radius:4px;" />
+          <p class="font-bold mt-2 text-center" style="font-size:0.95em;">${escapeHtml(fig.caption)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPreview() {
+      const d = state.data;
+      const printArea = document.getElementById('print-area');
+      const disc = generateDisclosureTexts();
+
+      const refsHtml = state.referencesList.length
+        ? state.referencesList.map((r, i) => `<p class="hanging-indent">${formatSingleCitation(r, i, state.citationFormat)}</p>`).join('')
+        : `<p class="text-slate-400 italic text-xs">— ยังไม่ได้เพิ่มรายการบรรณานุกรม —</p>`;
+
+      printArea.innerHTML = `
+        <!-- PAGE 1: COVER -->
+        <div class="a4-page flex flex-col justify-between text-center">
+          <div class="mt-14 space-y-5">
+            <p class="font-semibold text-slate-600">รายงานการวิจัยฉบับสมบูรณ์</p>
+            <h1 class="text-xl font-bold leading-snug text-slate-900">${escapeHtml(d.titleTh || 'ชื่อเรื่องงานวิจัยภาษาไทย')}</h1>
+            ${d.titleEn ? `<h2 class="text-base font-semibold leading-snug text-slate-700">${escapeHtml(d.titleEn)}</h2>` : ''}
+          </div>
+          <div class="my-14 space-y-2">
+            <p class="text-slate-600">โดย</p>
+            <p class="text-lg font-bold text-slate-900">${escapeHtml(d.author || 'ชื่อ-นามสกุล ผู้วิจัย')}</p>
+          </div>
+          <div class="mb-6 space-y-1">
+            <p class="font-semibold text-slate-800">${escapeHtml(d.affiliation || 'คณะ / หน่วยงาน / มหาวิทยาลัย')}</p>
+            <p class="text-slate-700">ปีพุทธศักราช ${escapeHtml(d.year || '2569')}</p>
+          </div>
+        </div>
+
+        <!-- PAGE 2: ABSTRACT -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center mb-5">บทคัดย่อ</h2>
+          ${formatParagraphs(d.abstractTh, '— ยังไม่ได้กรอกบทคัดย่อภาษาไทย —')}
+          ${d.keywords ? `<p class="mt-3"><strong>คำสำคัญ:</strong> ${escapeHtml(d.keywords)}</p>` : ''}
+          ${d.abstractEn ? `
+            <h2 class="text-lg font-bold text-center mt-8 mb-4">ABSTRACT</h2>
+            ${formatParagraphs(d.abstractEn)}
+          ` : ''}
+        </div>
+
+        <!-- PAGE 3: TABLE OF CONTENTS -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center mb-6">สารบัญ</h2>
+          <div class="space-y-2.5">
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บทคัดย่อ</strong><span>ก</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>สารบัญ</strong><span>ข</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1 pt-1"><strong>บทที่ 1 บทนำ</strong><span>1</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บทที่ 2 แนวคิด ทฤษฎี และงานวิจัยที่เกี่ยวข้อง</strong><span>2</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บทที่ 3 วิธีดำเนินการวิจัย</strong><span>3</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บทที่ 4 ผลการวิจัย</strong><span>4</span></div>
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บทที่ 5 สรุป อภิปรายผล และข้อเสนอแนะ</strong><span>5</span></div>
+            ${disc.th ? `<div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>คำชี้แจงการเปิดเผยการใช้ AI (AI Disclosure Statement)</strong><span>6</span></div>` : ''}
+            <div class="flex justify-between border-b border-dotted border-slate-300 pb-1"><strong>บรรณานุกรม (${state.citationFormat.toUpperCase()})</strong><span>ท้ายเล่ม</span></div>
+          </div>
+        </div>
+
+        <!-- PAGE 4: CHAPTER 1 -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center">บทที่ 1</h2>
+          <h3 class="text-lg font-bold text-center mb-5">บทนำ</h3>
+          <h4 class="font-bold mt-3 mb-1.5">1.1 ความเป็นมาและความสำคัญของปัญหา</h4>
+          ${formatParagraphs(d.ch1Background)}
+          <h4 class="font-bold mt-5 mb-1.5">1.2 วัตถุประสงค์การวิจัย</h4>
+          ${formatParagraphs(d.ch1Objectives)}
+          <h4 class="font-bold mt-5 mb-1.5">1.3 ขอบเขตการวิจัย</h4>
+          ${formatParagraphs(d.ch1Scope)}
+        </div>
+
+        <!-- PAGE 5: CHAPTER 2 + LITERATURE MATRIX -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center">บทที่ 2</h2>
+          <h3 class="text-lg font-bold text-center mb-5">แนวคิด ทฤษฎี และงานวิจัยที่เกี่ยวข้อง</h3>
+          <h4 class="font-bold mt-3 mb-1.5">2.1 แนวคิดและทฤษฎีพื้นฐาน</h4>
+          ${formatParagraphs(d.ch2Theory)}
+          <h4 class="font-bold mt-5 mb-1.5">2.2 สรุปงานวิจัยที่เกี่ยวข้อง</h4>
+          ${formatParagraphs(d.ch2Related)}
+          ${renderLiteratureMatrixHTML()}
+          <h4 class="font-bold mt-5 mb-1.5">2.3 ช่องว่างการวิจัย (Research Gap)</h4>
+          ${formatParagraphs(d.ch2Gap)}
+        </div>
+
+        <!-- PAGE 6: CHAPTER 3 -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center">บทที่ 3</h2>
+          <h3 class="text-lg font-bold text-center mb-5">วิธีดำเนินการวิจัย</h3>
+          <h4 class="font-bold mt-3 mb-1.5">3.1 ประชากรและกลุ่มตัวอย่าง</h4>
+          ${formatParagraphs(d.ch3Sample)}
+          <h4 class="font-bold mt-5 mb-1.5">3.2 เครื่องมือและการตรวจสอบคุณภาพ</h4>
+          ${formatParagraphs(d.ch3Instrument)}
+          <h4 class="font-bold mt-5 mb-1.5">3.3 การเก็บรวบรวมข้อมูล</h4>
+          ${formatParagraphs(d.ch3DataCollection)}
+          <h4 class="font-bold mt-5 mb-1.5">3.4 การวิเคราะห์ข้อมูลและสถิติที่ใช้</h4>
+          ${formatParagraphs(d.ch3Statistics)}
+        </div>
+
+        <!-- PAGE 7: CHAPTER 4 + FIGURES -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center">บทที่ 4</h2>
+          <h3 class="text-lg font-bold text-center mb-5">ผลการวิจัย</h3>
+          ${formatParagraphs(d.ch4Results)}
+          ${renderFiguresHTML()}
+        </div>
+
+        <!-- PAGE 8: CHAPTER 5 + AI DISCLOSURE -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center">บทที่ 5</h2>
+          <h3 class="text-lg font-bold text-center mb-5">สรุป อภิปรายผล และข้อเสนอแนะ</h3>
+          <h4 class="font-bold mt-3 mb-1.5">5.1 สรุปผลการวิจัย</h4>
+          ${formatParagraphs(d.ch5Summary)}
+          <h4 class="font-bold mt-5 mb-1.5">5.2 การอภิปรายผล</h4>
+          ${formatParagraphs(d.ch5Discussion)}
+          <h4 class="font-bold mt-5 mb-1.5">5.3 ข้อเสนอแนะ</h4>
+          ${formatParagraphs(d.ch5Recommendations)}
+
+          ${disc.th ? `
+            <div class="mt-8 pt-4 border-t border-slate-300">
+              <h4 class="font-bold mb-2">คำชี้แจงการเปิดเผยการใช้ปัญญาประดิษฐ์ (Declaration of Generative AI Use)</h4>
+              <p class="academic-indent">${escapeHtml(disc.th)}</p>
+              <p class="academic-indent italic text-slate-700">${escapeHtml(disc.en)}</p>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- PAGE 9: REFERENCES -->
+        <div class="a4-page">
+          <h2 class="text-lg font-bold text-center mb-5">บรรณานุกรม</h2>
+          ${refsHtml}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. EXPORT FUNCTIONS (WORD .DOC & JSON)
+    // =========================================================================
+    function exportWord() {
+      const d = state.data;
+      const disc = generateDisclosureTexts();
+      const fontFamily = state.docFont === 'sarabun'
+        ? '"TH Sarabun New", "Sarabun", sans-serif'
+        : '"IBM Plex Sans Thai", "Outfit", sans-serif';
+      const fontSize = state.docFont === 'sarabun' ? '16pt' : '11pt';
+
+      const toParas = (text) => {
+        const cleaned = (text || '').trim();
+        if (!cleaned) return '<p style="color:#777;font-style:italic;">— ยังไม่ได้กรอกข้อมูล —</p>';
+        return cleaned.split(/\n+/).filter(Boolean).map(p =>
+          `<p style="text-indent:1.25cm; text-align:justify; margin:0 0 8pt 0;">${escapeHtml(p.trim())}</p>`
+        ).join('');
+      };
+
+      const matrixHtml = state.literatureMatrix.length ? `
+        <p style="font-weight:bold; margin-top:12pt;">ตารางที่ 1 ตารางสังเคราะห์วรรณกรรมที่เกี่ยวข้อง (Literature Review Matrix)</p>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:12pt; font-size:0.9em;">
+          <thead>
+            <tr style="background:#f3f4f6;">
+              <th style="border:1px solid #000; padding:5pt;">ผู้แต่ง / ปี</th>
+              <th style="border:1px solid #000; padding:5pt;">วิธีวิจัย</th>
+              <th style="border:1px solid #000; padding:5pt;">ผลลัพธ์หลัก</th>
+              <th style="border:1px solid #000; padding:5pt;">ช่องว่างการวิจัย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.literatureMatrix.map(r => `
+              <tr>
+                <td style="border:1px solid #000; padding:5pt; vertical-align:top;">${escapeHtml(r.authorYear || '-')}</td>
+                <td style="border:1px solid #000; padding:5pt; vertical-align:top;">${escapeHtml(r.methodology || '-')}</td>
+                <td style="border:1px solid #000; padding:5pt; vertical-align:top;">${escapeHtml(r.findings || '-')}</td>
+                <td style="border:1px solid #000; padding:5pt; vertical-align:top;">${escapeHtml(r.gap || '-')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '';
+
+      const figuresHtml = state.figures.map(fig => `
+        <div style="text-align:center; margin:14pt 0;">
+          <img src="${fig.dataUrl}" style="max-width:500px; height:auto;" />
+          <p style="font-weight:bold; text-align:center; margin-top:6pt;">${escapeHtml(fig.caption)}</p>
+        </div>
+      `).join('');
+
+      const refsHtml = state.referencesList.length
+        ? state.referencesList.map((r, i) =>
+            `<p style="margin-left:1.25cm; text-indent:-1.25cm; margin-bottom:6pt;">${formatSingleCitation(r, i, state.citationFormat)}</p>`
+          ).join('')
+        : '<p style="color:#777;font-style:italic;">— ยังไม่ได้เพิ่มรายการบรรณานุกรม —</p>';
+
+      const htmlContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(d.titleTh || 'งานวิจัย')}</title>
+          <style>
+            @page Section1 {
+              size: 21.0cm 29.7cm;
+              margin: 2.54cm 2.54cm 2.54cm 3.18cm;
+            }
+            div.Section1 { page: Section1; }
+            body { font-family: ${fontFamily}; font-size: ${fontSize}; line-height: 1.5; color: #000; }
+            h1, h2, h3 { text-align: center; font-weight: bold; }
+            h4 { font-weight: bold; margin-top: 12pt; margin-bottom: 4pt; }
+            .page-break { page-break-before: always; }
+          </style>
+        </head>
+        <body>
+          <div class="Section1">
+            <div style="text-align:center; margin-top:80pt;">
+              <p>รายงานการวิจัยฉบับสมบูรณ์</p>
+              <h1>${escapeHtml(d.titleTh || 'ชื่อเรื่องงานวิจัย')}</h1>
+              ${d.titleEn ? `<p style="font-weight:bold;">${escapeHtml(d.titleEn)}</p>` : ''}
+              <br/><br/><br/>
+              <p>โดย</p>
+              <p style="font-weight:bold; font-size:1.15em;">${escapeHtml(d.author || 'ผู้วิจัย')}</p>
+              <br/><br/><br/>
+              <p style="font-weight:bold;">${escapeHtml(d.affiliation || 'สังกัด')}</p>
+              <p>ปีพุทธศักราช ${escapeHtml(d.year || '2569')}</p>
+            </div>
+
+            <div class="page-break">
+              <h2>บทคัดย่อ</h2>
+              ${toParas(d.abstractTh)}
+              ${d.keywords ? `<p><strong>คำสำคัญ:</strong> ${escapeHtml(d.keywords)}</p>` : ''}
+              ${d.abstractEn ? `<br/><h2>ABSTRACT</h2>${toParas(d.abstractEn)}` : ''}
+            </div>
+
+            <div class="page-break">
+              <h2>บทที่ 1<br/>บทนำ</h2>
+              <h4>1.1 ความเป็นมาและความสำคัญของปัญหา</h4>${toParas(d.ch1Background)}
+              <h4>1.2 วัตถุประสงค์การวิจัย</h4>${toParas(d.ch1Objectives)}
+              <h4>1.3 ขอบเขตการวิจัย</h4>${toParas(d.ch1Scope)}
+            </div>
+
+            <div class="page-break">
+              <h2>บทที่ 2<br/>แนวคิด ทฤษฎี และงานวิจัยที่เกี่ยวข้อง</h2>
+              <h4>2.1 แนวคิดและทฤษฎีพื้นฐาน</h4>${toParas(d.ch2Theory)}
+              <h4>2.2 สรุปงานวิจัยที่เกี่ยวข้อง</h4>${toParas(d.ch2Related)}
+              ${matrixHtml}
+              <h4>2.3 ช่องว่างการวิจัย (Research Gap)</h4>${toParas(d.ch2Gap)}
+            </div>
+
+            <div class="page-break">
+              <h2>บทที่ 3<br/>วิธีดำเนินการวิจัย</h2>
+              <h4>3.1 ประชากรและกลุ่มตัวอย่าง</h4>${toParas(d.ch3Sample)}
+              <h4>3.2 เครื่องมือและการตรวจสอบคุณภาพ</h4>${toParas(d.ch3Instrument)}
+              <h4>3.3 การเก็บรวบรวมข้อมูล</h4>${toParas(d.ch3DataCollection)}
+              <h4>3.4 การวิเคราะห์ข้อมูลและสถิติที่ใช้</h4>${toParas(d.ch3Statistics)}
+            </div>
+
+            <div class="page-break">
+              <h2>บทที่ 4<br/>ผลการวิจัย</h2>
+              ${toParas(d.ch4Results)}
+              ${figuresHtml}
+            </div>
+
+            <div class="page-break">
+              <h2>บทที่ 5<br/>สรุป อภิปรายผล และข้อเสนอแนะ</h2>
+              <h4>5.1 สรุปผลการวิจัย</h4>${toParas(d.ch5Summary)}
+              <h4>5.2 การอภิปรายผล</h4>${toParas(d.ch5Discussion)}
+              <h4>5.3 ข้อเสนอแนะ</h4>${toParas(d.ch5Recommendations)}
+              ${disc.th ? `
+                <br/><hr/>
+                <h4>คำชี้แจงการเปิดเผยการใช้ปัญญาประดิษฐ์ (Declaration of Generative AI Use)</h4>
+                ${toParas(disc.th)}
+                ${toParas(disc.en)}
+              ` : ''}
+            </div>
+
+            <div class="page-break">
+              <h2>บรรณานุกรม</h2>
+              ${refsHtml}
+            </div>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${(d.titleTh || 'research_pro').slice(0, 40).replace(/[\\/:*?"<>|]/g, '_')}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ Word (.doc) เรียบร้อยแล้ว');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ai_research_pro_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('สำรองโปรเจกต์ (.json) เรียบร้อยแล้ว');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.data) throw new Error('Invalid JSON');
+          state = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            data: { ...DEFAULT_STATE.data, ...(parsed.data || {}) },
+            disclosure: { ...DEFAULT_STATE.disclosure, ...(parsed.disclosure || {}) },
+            ethics: { ...DEFAULT_STATE.ethics, ...(parsed.ethics || {}) },
+            literatureMatrix: Array.isArray(parsed.literatureMatrix) ? parsed.literatureMatrix : [],
+            figures: Array.isArray(parsed.figures) ? parsed.figures : [],
+            referencesList: Array.isArray(parsed.referencesList) ? parsed.referencesList : []
+          };
+          saveState();
+          initUI();
+          showToast('นำเข้าข้อมูลโปรเจกต์เรียบร้อยแล้ว');
+        } catch (err) {
+          showToast('ไฟล์ .json ไม่ถูกต้อง', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 8. UTILITIES (COPY, TOAST, MODAL)
+    // =========================================================================
+    function copyPrompt(idx) {
+      const el = document.getElementById(`prompt-text-${idx}`);
+      if (!el) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = el.innerText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอก Prompt ลงคลิปบอร์ดแล้ว!');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่', true);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      document.getElementById('toast-icon').className = isError
+        ? 'fa-solid fa-circle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    function openConfirmModal(action) {
+      pendingModalAction = action;
+      const modal = document.getElementById('confirm-modal');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const btn = document.getElementById('modal-confirm-btn');
+
+      if (action === 'demo') {
+        title.textContent = 'โหลดตัวอย่างงานวิจัย (Pro Researcher Edition)';
+        desc.textContent = 'ระบบจะเติมตัวอย่างงานวิจัยครบทั้ง 5 บท ตาราง Literature Matrix 3 แถว ภาพ Infographic ตัวอย่าง บรรณานุกรม APA และ AI Disclosure Statement ครบถ้วน';
+        btn.textContent = 'โหลดตัวอย่าง';
+        btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-botanical-moss hover:bg-botanical-mossHover transition';
+      } else {
+        title.textContent = 'ล้างข้อมูลทั้งหมด';
+        desc.textContent = 'คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลงานวิจัยทั้งหมดออกจากเครื่องนี้? (แนะนำให้สำรองเป็นไฟล์ .json ไว้ก่อน)';
+        btn.textContent = 'ยืนยันการล้างข้อมูล';
+        btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-rose-700 hover:bg-rose-600 transition';
+      }
+
+      btn.onclick = () => {
+        if (pendingModalAction === 'demo') {
+          state.data = JSON.parse(JSON.stringify(DEMO_STATE_DATA.data));
+          state.literatureMatrix = JSON.parse(JSON.stringify(DEMO_STATE_DATA.literatureMatrix));
+          state.figures = JSON.parse(JSON.stringify(DEMO_STATE_DATA.figures));
+          state.referencesList = JSON.parse(JSON.stringify(DEMO_STATE_DATA.referencesList));
+          state.disclosure = JSON.parse(JSON.stringify(DEMO_STATE_DATA.disclosure));
+          state.ethics = JSON.parse(JSON.stringify(DEMO_STATE_DATA.ethics));
+          saveState();
+          initUI();
+          showToast('โหลดตัวอย่างงานวิจัยครบทุกฟีเจอร์เรียบร้อยแล้ว');
+        } else {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          initUI();
+          showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+        }
+        closeConfirmModal();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function initUI() {
+      syncBasicInputs();
+      renderStepper();
+      renderWorkspace();
+      updateFontSwitcherUI();
+      updateProgressUI();
+      renderPreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', initUI);
+  </script>
+</body>
+</html>
